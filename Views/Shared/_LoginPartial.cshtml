@@ -1,0 +1,25 @@
+<ul class="navbar-nav align-items-center">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="nav-item me-3">
+        <span class="nav-link text-white fw-medium">Xin chào, @User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value!</span>
+    </li>
+    <li class="nav-item">
+        @{
+            var logoutController = (User.IsInRole("Admin") || User.IsInRole("Instructor")) ? "Portal" : "Account";
+        }
+        <form class="form-inline m-0" asp-area="" asp-controller="@logoutController" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-danger btn-sm px-3 rounded-pill fw-bold shadow-sm"><i class="bi bi-box-arrow-right me-1"></i> Đăng xuất</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="btn btn-light btn-sm px-3 rounded-pill fw-bold text-primary shadow-sm" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký</a>
+    </li>
+    <li class="nav-item ms-2">
+        <a class="btn btn-light btn-sm px-3 rounded-pill fw-bold text-primary shadow-sm" asp-area="" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập</a>
+    </li>
+}
+</ul>

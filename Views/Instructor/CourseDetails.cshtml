@@ -1,0 +1,218 @@
+@model SmartTutor.Models.Course
+@{ ViewData["Title"] = "Chi tiết Khóa học"; }
+
+<h2>Khóa học: @Model.CourseName</h2>
+<p class="mb-3">@Model.Description</p>
+<div class="mb-4">
+    <a asp-action="StudentProgress" asp-route-id="@Model.CourseID" class="btn btn-sm btn-primary">
+        <i class="bi bi-bar-chart-line-fill"></i> Xem Bảng điểm & Tiến độ Lớp học
+    </a>
+</div>
+<hr />
+
+<h4>Danh sách Bài giảng & Tài liệu</h4>
+
+@if (!Model.Lessons.Any())
+{
+    <div class="alert alert-info">Chưa có bài giảng nào được tạo cho khóa học này. (Vui lòng liên hệ Admin để tạo cấu trúc bài học).</div>
+}
+
+<div class="accordion" id="lessonsAccordion">
+    @foreach (var lesson in Model.Lessons.OrderBy(l => l.OrderNumber))
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading-@lesson.LessonID">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@lesson.LessonID" aria-expanded="false" aria-controls="collapse-@lesson.LessonID">
+                    Bài @lesson.OrderNumber: @lesson.Title
+                </button>
+            </h2>
+            <div id="collapse-@lesson.LessonID" class="accordion-collapse collapse" aria-labelledby="heading-@lesson.LessonID" data-bs-parent="#lessonsAccordion">
+                <div class="accordion-body">
+                    <!-- Nav Tabs cho bài học -->
+                    <ul class="nav nav-pills mb-3 bg-light p-2 rounded" id="tab-lesson-@lesson.LessonID" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active small fw-bold" id="info-tab-@lesson.LessonID" data-bs-toggle="tab" data-bs-target="#info-pan-@lesson.LessonID" type="button" role="tab">
+                                <i class="bi bi-info-circle me-1"></i> Nội dung & Link học
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link small fw-bold" id="materials-tab-@lesson.LessonID" data-bs-toggle="tab" data-bs-target="#materials-pan-@lesson.LessonID" type="button" role="tab">
+                                <i class="bi bi-files me-1"></i> Tài liệu (@lesson.Materials.Count)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link small fw-bold" id="assignments-tab-@lesson.LessonID" data-bs-toggle="tab" data-bs-target="#assignments-pan-@lesson.LessonID" type="button" role="tab">
+                                <i class="bi bi-journal-check me-1"></i> Bài tập (@lesson.StudentAssignments.Count)
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content border p-3 rounded bg-white shadow-sm" id="tab-content-@lesson.LessonID">
+                        <!-- Tab 1: Nội dung & Link học -->
+                        <div class="tab-pane fade show active" id="info-pan-@lesson.LessonID" role="tabpanel">
+                            <div class="mb-3">
+                                <h6 class="fw-bold text-secondary"><i class="bi bi-card-text"></i> Mô tả bài học:</h6>
+                                <p class="text-muted">@lesson.Description</p>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(lesson.MeetingLink) || !string.IsNullOrEmpty(lesson.RecordLink))
+                            {
+                                <div class="p-3 bg-light rounded border-start border-4 border-info">
+                                    <h6 class="text-info fw-bold mb-2"><i class="bi bi-camera-video"></i> Thông tin lớp học trực tuyến</h6>
+                                    @if (!string.IsNullOrEmpty(lesson.MeetingLink))
+                                    {
+                                        <div class="mb-2"><i class="bi bi-google"></i> <strong>Meet/Zoom:</strong> <a href="@lesson.MeetingLink" target="_blank" class="text-break">@lesson.MeetingLink</a></div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(lesson.RecordLink))
+                                    {
+                                        <div><i class="bi bi-youtube text-danger"></i> <strong>Video Xem lại:</strong> <a href="@lesson.RecordLink" target="_blank" class="text-break">@lesson.RecordLink</a></div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Tab 2: Tài liệu bài giảng -->
+                        <div class="tab-pane fade" id="materials-pan-@lesson.LessonID" role="tabpanel">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-paperclip"></i> Danh sách tài liệu:</h6>
+                            <ul class="list-group mb-4">
+                                @foreach (var material in lesson.Materials)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center bg-white border-start border-4 border-primary shadow-sm mb-2 rounded">
+                                        <div class="text-truncate" style="max-width: 70%;">
+                                            <i class="bi bi-file-earmark-pdf text-primary me-2"></i>
+                                            <a href="@material.FilePath" target="_blank" class="text-decoration-none fw-medium text-dark">@material.Title</a>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-light text-primary border border-primary rounded-pill me-2 d-none d-sm-inline">Tài liệu</span>
+                                            <form asp-action="DeleteMaterial" method="post" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn xóa tài liệu này?');" class="mb-0">
+                                                <input type="hidden" name="id" value="@material.MaterialID" />
+                                                <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Xóa tài liệu">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </li>
+                                }
+                                @if (!lesson.Materials.Any())
+                                {
+                                    <li class="list-group-item text-muted fst-italic py-3 text-center border-dashed">Chưa có tài liệu đính kèm.</li>
+                                }
+                            </ul>
+
+                            <!-- Form tải tài liệu -->
+                            <div class="card card-body bg-light border-dashed border-2">
+                                <h6 class="small fw-bold mb-2">Thêm tài liệu mới:</h6>
+                                <form asp-action="UploadMaterial" method="post" enctype="multipart/form-data" class="row gx-2 gy-2 align-items-center">
+                                    <input type="hidden" name="lessonId" value="@lesson.LessonID" />
+                                    <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                    <input type="hidden" name="type" value="0" />
+                                    
+                                    <div class="col-sm-5">
+                                        <input type="text" name="title" class="form-control form-control-sm" placeholder="Tên tài liệu..." required />
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <input type="file" name="file" class="form-control form-control-sm" required />
+                                    </div>
+                                    <div class="col-sm-3 text-end">
+                                        <button type="submit" class="btn btn-sm btn-primary w-100 fw-bold"><i class="bi bi-cloud-upload"></i> Tải lên</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Bài tập -->
+                        <div class="tab-pane fade" id="assignments-pan-@lesson.LessonID" role="tabpanel">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-journal-text"></i> Danh sách bài tập / kiểm tra:</h6>
+                            <ul class="list-group mb-4">
+                                @foreach (var assign in lesson.StudentAssignments)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center bg-white border-start border-4 border-warning shadow-sm mb-2 rounded">
+                                        <div class="text-truncate" style="max-width: 60%;">
+                                            <i class="bi @(assign.Type == SmartTutor.Models.AssignmentType.Quiz ? "bi-ui-radios text-warning" : "bi-pencil-square text-info") me-2"></i>
+                                            <a asp-action="AssignmentDetails" asp-route-id="@assign.AssignmentID" class="text-decoration-none fw-medium text-dark">@assign.Title</a>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="badge bg-dark rounded-pill d-none d-md-inline">@(assign.Type == SmartTutor.Models.AssignmentType.Quiz ? "Trắc nghiệm" : "Tự luận")</span>
+                                            <a asp-action="AssignmentDetails" asp-route-id="@assign.AssignmentID" class="btn btn-sm btn-outline-primary rounded-pill" style="padding: 0.1rem 0.6rem; font-size: 0.8rem;">Quản lý</a>
+                                            <form asp-action="DeleteAssignment" method="post" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn xóa bài tập này?');" class="mb-0">
+                                                <input type="hidden" name="id" value="@assign.AssignmentID" />
+                                                <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" style="font-size: 0.8rem;"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
+                                    </li>
+                                }
+                                @if (!lesson.StudentAssignments.Any())
+                                {
+                                    <li class="list-group-item text-muted fst-italic py-3 text-center border-dashed">Chưa có bài tập nào.</li>
+                                }
+                            </ul>
+
+                            <!-- Form tạo bài tập -->
+                            <div class="card card-body bg-light border-0 shadow-none p-0">
+                                <h6 class="small fw-bold mb-2">Tạo bài tập mới:</h6>
+                                <form asp-action="CreateAssignment" method="post" class="row gx-2 gy-2">
+                                    <input type="hidden" name="lessonId" value="@lesson.LessonID" />
+                                    <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                    
+                                    <div class="col-sm-5">
+                                        <input type="text" name="title" class="form-control form-control-sm" placeholder="Tên bài tập..." required />
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <select name="type" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<SmartTutor.Models.AssignmentType>()"></select>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <input type="datetime-local" name="deadline" class="form-control form-control-sm" title="Hạn nộp" />
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="description" class="form-control form-control-sm" rows="2" placeholder="Nhập đề bài hoặc hướng dẫn..."></textarea>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-sm btn-warning fw-bold text-dark px-4 mt-1 shadow-sm"><i class="bi bi-plus-circle"></i> Thêm bài tập</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">Quay lại Khóa học của tôi</a>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var activeLessonId = '@TempData["ActiveLessonId"]';
+            var activeTab = '@TempData["ActiveTab"]';
+
+            if (activeLessonId) {
+                // 1. Mở Accordion của Bài giảng
+                var accordionId = '#collapse-' + activeLessonId;
+                var accordionButton = $('button[data-bs-target="' + accordionId + '"]');
+                
+                if (accordionButton.length > 0) {
+                    var bsCollapse = new bootstrap.Collapse(accordionId, { toggle: false });
+                    bsCollapse.show();
+                    accordionButton.removeClass('collapsed').attr('aria-expanded', 'true');
+                }
+
+                // 2. Mở đúng Tab (Tài liệu hoặc Bài tập)
+                if (activeTab) {
+                    var tabButtonId = '#' + activeTab + '-tab-' + activeLessonId;
+                    var tabButton = $(tabButtonId);
+                    if (tabButton.length > 0) {
+                        setTimeout(function() {
+                            tabButton.tab('show');
+                        }, 300); // Delay nhỏ để accordion kịp mở
+                    }
+                }
+            }
+        });
+    </script>
+}

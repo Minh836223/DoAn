@@ -1,0 +1,104 @@
+@model IEnumerable<SmartTutor.Models.Lesson>
+@{ ViewData["Title"] = "Quản lý Bài học"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Bài học: <span class="text-primary">@ViewBag.CourseName</span></h2>
+    <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Về Danh sách Khóa học</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="mb-3 d-flex align-items-center gap-3">
+    <a asp-action="Create" asp-route-courseId="@ViewBag.CourseId" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Thêm Bài học mới</a>
+    @{
+        var previewCount = Model.Count(l => l.IsPreview);
+    }
+    <span class="badge bg-info text-dark fs-6">
+        <i class="bi bi-eye-fill me-1"></i> Bài học thử: @previewCount / 2
+    </span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>STT</th>
+                    <th>Tiêu đề Bài học</th>
+                    <th>Mô tả</th>
+                    <th>Thời gian dự kiến</th>
+                    <th>Link học</th>
+                    <th class="text-center">Học thử</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var item in Model) {
+                <tr class="@(item.IsPreview ? "table-success" : "")">
+                    <td>Bài @item.OrderNumber</td>
+                    <td class="fw-bold">
+                        @item.Title
+                        @if (item.IsPreview)
+                        {
+                            <span class="badge bg-success ms-1"><i class="bi bi-eye-fill"></i> Thử</span>
+                        }
+                    </td>
+                    <td><small class="text-muted">@item.Description</small></td>
+                    <td>@(item.LessonDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.MeetingLink))
+                        {
+                            <a href="@item.MeetingLink" target="_blank" class="badge bg-info text-dark text-decoration-none">Meeting</a>
+                        }
+                        @if (!string.IsNullOrEmpty(item.RecordLink))
+                        {
+                            <a href="@item.RecordLink" target="_blank" class="badge bg-secondary text-decoration-none">Video Record</a>
+                        }
+                    </td>
+                    <td class="text-center">
+                        <form asp-action="TogglePreview" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.LessonID" />
+                            <input type="hidden" name="courseId" value="@ViewBag.CourseId" />
+                            @if (item.IsPreview)
+                            {
+                                <button type="submit" class="btn btn-sm btn-success" title="Bài đang được học thử - Nhấn để bỏ">
+                                    <i class="bi bi-toggle-on"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Nhấn để đặt làm học thử">
+                                    <i class="bi bi-toggle-off"></i>
+                                </button>
+                            }
+                        </form>
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.LessonID" class="btn btn-sm btn-warning"><i class="bi bi-pencil-square"></i> Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@item.LessonID" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài học này không? Các tài liệu đi kèm cũng sẽ bị xóa.');">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+        }
+            @if (!Model.Any()) {
+                <tr><td colspan="7" class="text-center py-4 text-muted">Chưa có bài học nào được thiết lập.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

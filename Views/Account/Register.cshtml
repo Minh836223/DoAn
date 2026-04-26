@@ -1,0 +1,148 @@
+@model SmartTutor.ViewModels.RegisterViewModel
+@{ ViewData["Title"] = "Đăng ký tài khoản"; }
+
+<div class="row justify-content-center align-items-center mt-4 mb-5">
+    <div class="col-md-11 col-lg-10">
+        <div class="card shadow-lg border-0 overflow-hidden rounded-4">
+            <div class="row g-0">
+                <!-- Cột trái: Brand / Benefits -->
+                <div class="col-md-4 d-none d-md-flex flex-column justify-content-center p-5 text-white" 
+                     style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);">
+                    <div class="mb-4">
+                        <i class="bi bi-person-plus-fill display-3 text-white" style="opacity: 0.9;"></i>
+                    </div>
+                    <h2 class="fw-bold mb-3">Tham gia cùng chúng tôi!</h2>
+                    <p class="opacity-75 fs-6 mb-5">Đăng ký tài khoản để khám phá thế giới tri thức và nhận sự hỗ trợ đặc biệt từ trợ lý AI.</p>
+                    
+                    <div class="benefit-item mb-4">
+                        <h6 class="fw-bold"><i class="bi bi-stars me-2"></i> Trợ lý AI cá nhân</h6>
+                        <p class="small opacity-75 mb-0">AI sẽ gợi ý khóa học dựa trên hồ sơ của bạn.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h6 class="fw-bold"><i class="bi bi-shield-check me-2"></i> Chứng chỉ uy tín</h6>
+                        <p class="small opacity-75 mb-0">Nhận chứng chỉ chính thức sau mỗi khóa học hoàn thành.</p>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Form đăng ký -->
+                <div class="col-md-8 bg-white p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold text-dark mb-1">Tạo tài khoản mới</h3>
+                        <p class="text-muted small">Thông tin này giúp chúng tôi cá nhân hóa trải nghiệm của bạn</p>
+                    </div>
+
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small border-0 shadow-sm mb-4"></div>
+
+                        <div class="row g-3">
+                            <!-- Họ tên -->
+                            <div class="col-12">
+                                <label asp-for="FullName" class="form-label small fw-bold text-dark">Họ và tên</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-person text-primary"></i></span>
+                                    <input asp-for="FullName" class="form-control bg-light border-0 py-2" placeholder="Nguyễn Văn A" />
+                                </div>
+                                <span asp-validation-for="FullName" class="text-danger extra-small"></span>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label small fw-bold text-dark">Địa chỉ Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-primary"></i></span>
+                                    <input asp-for="Email" class="form-control bg-light border-0 py-2" placeholder="example@gmail.com" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger extra-small"></span>
+                            </div>
+
+                            <!-- Số điện thoại -->
+                            <div class="col-12">
+                                <label asp-for="Phone" class="form-label small fw-bold text-dark">Số điện thoại</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-telephone text-primary"></i></span>
+                                    <input asp-for="Phone" class="form-control bg-light border-0 py-2" placeholder="0912345678" />
+                                </div>
+                                <span asp-validation-for="Phone" class="text-danger extra-small"></span>
+                            </div>
+
+                            <!-- Hàng chung: Độ tuổi & Nghề nghiệp -->
+                            <div class="col-md-6">
+                                <label asp-for="Age" class="form-label small fw-bold text-dark">Độ tuổi</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-event text-primary"></i></span>
+                                    <input asp-for="Age" class="form-control bg-light border-0 py-2" type="number" min="10" max="100" placeholder="VD: 20" />
+                                </div>
+                                <span asp-validation-for="Age" class="text-danger extra-small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Occupation" class="form-label small fw-bold text-dark">Nghề nghiệp</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-briefcase text-primary"></i></span>
+                                    <input asp-for="Occupation" class="form-control bg-light border-0 py-2" placeholder="Sinh viên..." />
+                                </div>
+                                <span asp-validation-for="Occupation" class="text-danger extra-small"></span>
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="col-12">
+                                <label asp-for="Password" class="form-label small fw-bold text-dark">Mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-lock text-primary"></i></span>
+                                    <input asp-for="Password" type="password" class="form-control bg-light border-0 py-2" placeholder="Tối thiểu 6 ký tự" />
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger extra-small"></span>
+                            </div>
+
+                            <!-- Xác nhận mật khẩu -->
+                            <div class="col-12">
+                                <label asp-for="ConfirmPassword" class="form-label small fw-bold text-dark">Xác nhận mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-shield-lock text-primary"></i></span>
+                                    <input asp-for="ConfirmPassword" type="password" class="form-control bg-light border-0 py-2" placeholder="Nhập lại mật khẩu" />
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger extra-small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary py-3 fw-bold shadow-sm rounded-3">
+                                <i class="bi bi-person-check-fill me-2"></i> Bắt đầu ngay bây giờ
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-0">Bạn đã có tài khoản? <a asp-controller="Account" asp-action="Login" class="fw-bold text-decoration-none">Đăng nhập ngay</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="text-muted small text-decoration-none hover-link">
+                <i class="bi bi-arrow-left me-1"></i> Quay về Trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .extra-small { font-size: 0.75rem; }
+    .bg-light { background-color: #f8fafc !important; }
+    .input-group-text { border-radius: 0.5rem 0 0 0.5rem !important; }
+    .form-control { border-radius: 0 0.5rem 0.5rem 0 !important; }
+    .input-group:focus-within .input-group-text,
+    .input-group:focus-within .form-control {
+        background-color: #fff !important;
+        box-shadow: none;
+        border: 1px solid #4f46e5 !important;
+    }
+    .hover-link:hover { color: #4f46e5 !important; }
+    .benefit-item { transition: transform 0.3s ease; }
+    .benefit-item:hover { transform: translateX(5px); }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,63 @@
+@model SmartTutor.Models.Course
+@{ ViewData["Title"] = "Thêm Khóa học mới"; }
+
+<h2>Thêm Khóa học mới</h2>
+<hr />
+<div class="row">
+    <div class="col-md-10">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="CourseCode" class="control-label">Mã khóa học (Để trống nếu muốn tự động sinh)</label>
+                <input asp-for="CourseCode" class="form-control" placeholder="Ví dụ: ST-001" />
+                <span asp-validation-for="CourseCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CourseName" class="control-label">Tên Khóa học</label>
+                <input asp-for="CourseName" class="form-control" />
+                <span asp-validation-for="CourseName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Ảnh đại diện (Thumbnail)</label>
+                <input type="file" name="thumbnailFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CategoryID" class="control-label">Danh mục</label>
+                <select asp-for="CategoryID" class="form-control" asp-items="ViewBag.CategoryID"></select>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Price" class="control-label">Giá tiền</label>
+                <input asp-for="Price" type="number" step="1" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="MaxStudents" class="control-label">Số lượng học viên tối đa</label>
+                <input asp-for="MaxStudents" type="number" class="form-control" value="15" min="1" />
+                <span asp-validation-for="MaxStudents" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3 form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" checked /> Trạng thái Hoạt động
+                </label>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Tạo mới" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+            </div>
+        </form>
+    </div>
+</div>

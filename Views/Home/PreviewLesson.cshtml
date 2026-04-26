@@ -1,0 +1,137 @@
+@model SmartTutor.Models.Lesson
+@{ ViewData["Title"] = "Học thử: " + Model.Title; }
+
+<div class="row mt-4">
+    <div class="col-md-8 mx-auto">
+        @* Banner học thử *@
+        <div class="alert alert-success border-0 shadow-sm mb-4 d-flex align-items-center" role="alert">
+            <i class="bi bi-eye-fill me-2 fs-5"></i>
+            <div>
+                <strong>Bạn đang xem thử bài học miễn phí!</strong>
+                <span class="ms-2 text-muted">Đăng ký khóa học để truy cập toàn bộ nội dung.</span>
+            </div>
+            <a asp-action="CourseDetails" asp-route-id="@Model.CourseID" class="btn btn-success btn-sm ms-auto">Mua khóa học</a>
+        </div>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-action="CourseDetails" asp-route-id="@Model.CourseID">@Model.Course?.CourseName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Học thử: @Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow border-0 mb-4">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-play-circle-fill me-2"></i> Bài @Model.OrderNumber: @Model.Title</h5>
+                <span class="badge bg-white text-success"><i class="bi bi-eye-fill me-1"></i> Học thử miễn phí</span>
+            </div>
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="mb-4">
+                        <h6 class="text-muted fw-bold text-uppercase small">Mô tả bài học</h6>
+                        <p class="text-dark" style="white-space: pre-line;">@Model.Description</p>
+                    </div>
+                    <hr />
+                }
+
+                @* Video xem lại *@
+                @if (!string.IsNullOrEmpty(Model.RecordLink))
+                {
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-camera-video-fill text-danger me-2"></i> Video bài giảng</h6>
+                        @{
+                            var recordUrl = Model.RecordLink ?? "";
+                            var isYoutube = recordUrl.Contains("youtube.com/watch") || recordUrl.Contains("youtu.be/");
+                            string? embedUrl = null;
+                            if (isYoutube)
+                            {
+                                var videoId = "";
+                                if (recordUrl.Contains("watch?v="))
+                                    videoId = recordUrl.Split("watch?v=")[1].Split("&")[0];
+                                else if (recordUrl.Contains("youtu.be/"))
+                                    videoId = recordUrl.Split("youtu.be/")[1].Split("?")[0];
+                                embedUrl = $"https://www.youtube.com/embed/{videoId}";
+                            }
+                        }
+                        @if (embedUrl != null)
+                        {
+                            <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
+                                <iframe src="@embedUrl" allowfullscreen class="rounded"></iframe>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="@Model.RecordLink" target="_blank" class="btn btn-outline-danger">
+                                <i class="bi bi-play-btn-fill me-1"></i> Xem video bài giảng
+                            </a>
+                        }
+                    </div>
+                }
+
+                @* Meeting link *@
+                @if (!string.IsNullOrEmpty(Model.MeetingLink))
+                {
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-camera-fill text-primary me-2"></i> Link học trực tiếp</h6>
+                        <a href="@Model.MeetingLink" target="_blank" class="btn btn-outline-primary">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Tham gia buổi học
+                        </a>
+                    </div>
+                }
+
+                @* Tài liệu *@
+                @if (Model.Materials != null && Model.Materials.Any())
+                {
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-file-earmark-text text-warning me-2"></i> Tài liệu kèm theo</h6>
+                        <ul class="list-group">
+                            @foreach (var material in Model.Materials)
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                                    <a href="@material.FilePath" target="_blank">@(material.Title ?? "Tài liệu")</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (string.IsNullOrEmpty(Model.RecordLink) && string.IsNullOrEmpty(Model.MeetingLink) && (Model.Materials == null || !Model.Materials.Any()))
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                        Nội dung bài học này sẽ được cập nhật sớm.
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* CTA mua khóa học *@
+        <div class="card border-success shadow-sm p-4 text-center bg-light">
+            <h5 class="fw-bold text-dark mb-2">Bạn thấy khóa học phù hợp?</h5>
+            <p class="text-muted mb-3">Đăng ký ngay để truy cập toàn bộ nội dung và nhận hỗ trợ từ Trợ lý AI 24/7.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Student"))
+                {
+                    <form asp-controller="Student" asp-action="Checkout" method="get">
+                        <input type="hidden" name="courseId" value="@Model.CourseID" />
+                        <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+                            <i class="bi bi-bag-check-fill me-1"></i> Đăng ký khóa học ngay
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-success btn-lg px-5 shadow-sm">
+                        <i class="bi bi-person-check-fill me-1"></i> Đăng nhập để đăng ký học
+                    </a>
+                }
+                <a asp-action="CourseDetails" asp-route-id="@Model.CourseID" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-1"></i> Xem chi tiết khóa học
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

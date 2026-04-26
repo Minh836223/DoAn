@@ -1,0 +1,63 @@
+@model IEnumerable<SmartTutor.Models.Course>
+@{ ViewData["Title"] = "Quản lý Khóa học"; }
+
+<h2>Danh sách Khóa học</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Thêm Khóa học mới</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Tên Khóa học</th>
+            <th>Mô tả</th>
+            <th>Danh mục</th>
+            <th>Giá tiền</th>
+            <th class="text-center">Sĩ số</th>
+            <th>Trạng thái</th>
+            <th class="text-center" style="width: 1%;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td><code class="text-primary fw-bold">@item.CourseCode</code></td>
+            <td>@item.CourseName</td>
+            <td style="max-width: 300px;"><small class="text-muted text-truncate d-block">@item.Description</small></td>
+            <td>@(item.CategoryRef?.CategoryName ?? "N/A")</td>
+            <td class="fw-bold">@item.Price.ToString("N0") VNĐ</td>
+            <td class="text-center">
+                @{
+                    int envCount = item.Enrollments?.Count ?? 0;
+                    bool isFull = envCount >= item.MaxStudents;
+                }
+                <span class="badge @(isFull ? "bg-danger" : "bg-info-soft text-info") rounded-pill px-3">
+                    @envCount / @item.MaxStudents
+                </span>
+            </td>
+            <td>
+                <span class="badge bg-@(item.IsActive ? "success" : "secondary")">
+                    @(item.IsActive ? "Hoạt động" : "Vô hiệu hóa")
+                </span>
+            </td>
+            <td class="text-center" style="white-space: nowrap; width: 1%;">
+                <form asp-action="ToggleStatus" asp-route-id="@item.CourseID" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-secondary" : "btn-outline-success")" title="@(item.IsActive ? "Ẩn khóa học" : "Hiện khóa học")">
+                        <i class="bi @(item.IsActive ? "bi-eye-slash" : "bi-eye")"></i>
+                    </button>
+                </form>
+                <div class="btn-group btn-group-sm">
+                    <a asp-action="CourseProgress" asp-route-id="@item.CourseID" class="btn btn-info text-white" title="Tiến độ Học viên"><i class="bi bi-bar-chart-line"></i></a>
+                    <a asp-controller="Lessons" asp-action="Index" asp-route-courseId="@item.CourseID" class="btn btn-primary text-white" title="Bài học"><i class="bi bi-journal-text"></i></a>
+                    <a asp-controller="CourseAssignments" asp-action="Index" asp-route-courseId="@item.CourseID" class="btn btn-secondary" title="Giảng viên"><i class="bi bi-person-badge"></i></a>
+                    <a asp-action="Edit" asp-route-id="@item.CourseID" class="btn btn-warning" title="Sửa"><i class="bi bi-pencil"></i></a>
+                </div>
+                <form asp-action="Delete" asp-route-id="@item.CourseID" method="post" style="display:inline;" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn xóa khóa học này không?');">
+                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

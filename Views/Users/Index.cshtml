@@ -1,0 +1,97 @@
+@model IEnumerable<SmartTutor.Models.User>
+@{ ViewData["Title"] = "Quản lý Người dùng"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h2 class="fw-bold text-primary"><i class="bi bi-people"></i> Danh sách Người dùng</h2>
+    <a asp-action="Create" class="btn btn-primary shadow-sm"><i class="bi bi-plus-circle"></i> Thêm Người dùng</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 bg-light">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label text-muted small mb-1">Tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="searchString" class="form-control border-start-0 ps-0" placeholder="Họ tên hoặc email..." value="@ViewData["CurrentFilter"]" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted small mb-1">Lọc theo Vai trò</label>
+                <select name="roleFilter" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    <option value="Admin">Admin (Quản trị)</option>
+                    <option value="Instructor">Giảng viên</option>
+                    <option value="Student">Học viên</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Lọc dữ liệu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Họ Tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tham gia</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var item in Model) {
+                <tr>
+                    <td class="fw-bold">@item.FullName</td>
+                    <td class="text-muted">@item.Email</td>
+                    <td>
+                        @{
+                            var roleText = item.Role.ToString();
+                            if (item.Role == SmartTutor.Models.UserRole.Instructor) roleText = "Giảng viên";
+                            else if (item.Role == SmartTutor.Models.UserRole.Student) roleText = "Học viên";
+                        }
+                        <span class="badge rounded-pill bg-@(item.Role == SmartTutor.Models.UserRole.Admin ? "danger" : item.Role == SmartTutor.Models.UserRole.Instructor ? "info" : "success")">
+                            @roleText
+                        </span>
+                    </td>
+                    <td>
+                        @if (item.IsLocked)
+                        {
+                            <span class="badge bg-secondary"><i class="bi bi-lock-fill"></i> Đã khóa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Hoạt động</span>
+                        }
+                    </td>
+                    <td>@item.CreatedAt.ToShortDateString()</td>
+                    <td class="text-center">
+                        <div class="btn-group">
+                            <a asp-action="Edit" asp-route-id="@item.UserID" class="btn btn-sm btn-outline-warning" title="Chỉnh sửa"><i class="bi bi-pencil-square"></i></a>
+                            
+                            <form asp-action="ToggleLock" asp-route-id="@item.UserID" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-@(item.IsLocked ? "success" : "secondary")" title="@(item.IsLocked ? "Mở khóa" : "Khóa tài khoản")">
+                                    <i class="bi bi-@(item.IsLocked ? "unlock" : "lock")"></i>
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete" asp-route-id="@item.UserID" method="post" style="display:inline;" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn xóa người dùng này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+        }
+            @if (!Model.Any()) {
+                <tr><td colspan="6" class="text-center py-4 text-muted">Không tìm thấy người dùng nào.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,166 @@
+@model SmartTutor.Models.Order
+@{
+    Layout = null; // Tắt layout chung để in ấn sạch sẽ
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn @Model.InvoiceNumber</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <!-- Thư viện html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .invoice-box {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 50px;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+        }
+        .header-logo { color: #6366f1; font-weight: 800; font-size: 2rem; }
+        .invoice-title { font-size: 2.5rem; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 2px; }
+        .table thead th { background-color: #f8fafc; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        .total-box { background-color: #f8fafc; border-radius: 8px; padding: 20px; }
+        
+        @@media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print text-center mt-4">
+        <button onclick="exportPDF()" class="btn btn-primary px-4 rounded-pill shadow">
+            <i class="bi bi-file-earmark-pdf me-2"></i> Xuất hóa đơn
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">
+            Quay lại
+        </a>
+    </div>
+
+    <div id="invoice-content">
+        <div class="invoice-box">
+        <!-- Header -->
+        <div class="row align-items-center mb-5">
+            <div class="col-6">
+                <div class="header-logo mb-1">
+                    <i class="bi bi-mortarboard-fill"></i> SmartTutor
+                </div>
+                <div class="text-muted small">
+                    <strong>@ViewBag.CompanyName</strong><br />
+                    @ViewBag.CompanyAddress<br />
+                    SĐT: @ViewBag.CompanyPhone
+                </div>
+            </div>
+            <div class="col-6 text-end">
+                <h1 class="invoice-title mb-0">HÓA ĐƠN</h1>
+                <div class="fw-bold text-primary fs-5">#@Model.InvoiceNumber</div>
+                <div class="text-muted mt-1">Ngày xuất: @Model.ExportedDate?.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        </div>
+
+        <hr class="my-5" style="opacity: 0.1;" />
+
+        <!-- Customer & Order Info -->
+        <div class="row mb-5">
+            <div class="col-6">
+                <h6 class="text-uppercase text-muted fw-bold mb-3 small">Học viên thanh toán:</h6>
+                <div class="fw-bold fs-5">@Model.Student.FullName</div>
+                <div class="text-muted">Email: @Model.Student.Email</div>
+                <div class="text-muted">SĐT: @(Model.Student.Phone ?? "N/A")</div>
+            </div>
+            <div class="col-6 text-end">
+                <h6 class="text-uppercase text-muted fw-bold mb-3 small">Thông tin đơn hàng:</h6>
+                <div><strong>Mã đơn:</strong> #@Model.OrderID</div>
+                <div><strong>Ngày đặt hàng:</strong> @Model.OrderDate.ToString("dd/MM/yyyy")</div>
+                <div><strong>Trạng thái:</strong> <span class="badge bg-success">Đã hoàn tất</span></div>
+            </div>
+        </div>
+
+        <!-- Details Table -->
+        <table class="table table-borderless mb-5">
+            <thead>
+                <tr>
+                    <th class="ps-0 py-3">Nội dung đăng ký</th>
+                    <th class="text-end py-3">Đơn giá</th>
+                    <th class="text-center py-3">Số lượng</th>
+                    <th class="text-end pe-0 py-3">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td class="ps-0 py-4">
+                        <div class="fw-bold fs-6">Học phí Khóa học: @Model.Course.CourseName</div>
+                        <div class="text-muted small">Danh mục: @(Model.Course.CategoryRef?.CategoryName ?? "Chung")</div>
+                    </td>
+                    <td class="text-end py-4">@Model.Course.Price.ToString("N0") ₫</td>
+                    <td class="text-center py-4">1</td>
+                    <td class="text-end pe-0 py-4 fw-bold">@Model.Course.Price.ToString("N0") ₫</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="row justify-content-end">
+            <div class="col-5">
+                <div class="total-box">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span>@Model.Course.Price.ToString("N0") ₫</span>
+                    </div>
+                    @{
+                        decimal discount = Model.Course.Price - Model.TotalPrice;
+                        if (discount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-danger">
+                                <span>Giảm giá:</span>
+                                <span>-@discount.ToString("N0") ₫</span>
+                            </div>
+                        }
+                    }
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold fs-5 text-dark">TỔNG CỘNG:</span>
+                        <span class="fw-bold fs-4 text-primary">@Model.TotalPrice.ToString("N0") ₫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-5 pt-5 text-center">
+            <div class="row mt-5">
+                <div class="col-4">
+                    <div class="fw-bold mb-5 small text-uppercase">Học viên</div>
+                </div>
+                <div class="col-4"></div>
+                <div class="col-4">
+                    <div class="fw-bold mb-5 small text-uppercase">Phụ trách bộ phận</div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Script xuất PDF -->
+    <script>
+        function exportPDF() {
+            const element = document.getElementById('invoice-content');
+            const opt = {
+                margin: 0,
+                filename: 'HoaDon_@Model.InvoiceNumber' + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Tạm thời ẩn các bóng đổ để PDF trông sạch hơn nếu cần
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

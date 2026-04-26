@@ -1,0 +1,373 @@
+@model IEnumerable<SmartTutor.ViewModels.IncomeDetailViewModel>
+@{ ViewData["Title"] = "Báo cáo Thu nhập"; }
+
+<style>
+    .income-page { background: #f0f4f8; min-height: 100vh; padding: 24px 0; }
+
+    /* Welcome banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 24px 32px;
+        color: white;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 8px 32px rgba(102,126,234,0.3);
+    }
+    .welcome-banner h3 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    .welcome-banner p  { margin: 4px 0 0; opacity: 0.85; font-size: 0.9rem; }
+    .welcome-badge {
+        background: rgba(255,255,255,0.2);
+        border-radius: 50px;
+        padding: 8px 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Stat cards */
+    .stat-card {
+        border-radius: 16px;
+        padding: 24px;
+        color: white;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -30px; right: -30px;
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+    }
+    .stat-card.green  { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .stat-card.blue   { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+    .stat-card.orange { background: linear-gradient(135deg, #f7971e, #ffd200); }
+
+    .stat-icon { font-size: 2.2rem; margin-bottom: 8px; opacity: 0.9; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+    .stat-label { font-size: 0.8rem; opacity: 0.85; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Chart card */
+    .chart-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+        border: none;
+        margin-bottom: 24px;
+    }
+    .chart-card h5 { font-weight: 700; color: #2d3748; margin-bottom: 20px; }
+
+    /* Table */
+    .income-table { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+    .income-table .table { margin: 0; }
+    .income-table .table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 700;
+        padding: 14px 16px;
+        border: none;
+    }
+    .income-table .table tbody tr { transition: background 0.15s; }
+    .income-table .table tbody tr:hover { background: #f8faff; }
+    .income-table .table td { padding: 14px 16px; border-color: #f1f5f9; vertical-align: middle; }
+
+    .course-thumb {
+        width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-size: 1.1rem;
+    }
+    .course-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+
+    .progress-mini { height: 5px; border-radius: 3px; background: #f1f5f9; margin-top: 6px; overflow: hidden; }
+    .progress-mini .bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #667eea, #764ba2); }
+
+    .earnings-pill {
+        background: linear-gradient(135deg, #d4f5e9, #a8f0d0);
+        color: #065f46;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    .commission-badge {
+        background: #ede9fe;
+        color: #5b21b6;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 700; color: #2d3748; margin-bottom: 16px; }
+
+    /* Top course highlight */
+    .top-badge {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+</style>
+
+<div class="income-page">
+    <div class="container-fluid">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div>
+                <h3>👋 Xin chào, @ViewBag.InstructorName!</h3>
+                <p>Tổng quan thu nhập của bạn — cập nhật theo thời gian thực</p>
+            </div>
+            <div class="welcome-badge">
+                <i class="bi bi-calendar3 me-1"></i>
+                @DateTime.Now.ToString("MMMM yyyy")
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card green">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value">@ViewBag.TotalIncome.ToString("N0") ₫</div>
+                    <div class="stat-label">Tổng thu nhập cá nhân</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card blue">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">@ViewBag.TotalStudents</div>
+                    <div class="stat-label">Học viên đã đăng ký</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card orange">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-value">@ViewBag.TotalCourses</div>
+                    <div class="stat-label">Khóa học đang giảng dạy</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Biểu đồ doanh thu -->
+            <div class="col-lg-7">
+                <div class="chart-card">
+                    <h5><i class="bi bi-bar-chart-line-fill me-2 text-primary"></i> Doanh thu theo khóa học</h5>
+                    @if (Model.Any())
+                    {
+                        <canvas id="incomeChart" height="200"></canvas>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="bi bi-bar-chart"></i>
+                            <p>Chưa có dữ liệu doanh thu</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Top khóa học -->
+            <div class="col-lg-5">
+                <div class="chart-card">
+                    <h5><i class="bi bi-trophy-fill me-2 text-warning"></i> Khóa học nổi bật</h5>
+                    @if (Model.Any())
+                    {
+                        int rank = 1;
+                        foreach (var item in Model.Take(5))
+                        {
+                            var percent = ViewBag.MaxEarning > 0
+                                ? (int)((item.Earnings / (decimal)ViewBag.MaxEarning) * 100)
+                                : 0;
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3 fw-bold text-muted" style="width:20px; font-size:0.9rem;">@rank</div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-semibold text-dark" style="font-size:0.88rem;">
+                                            @(item.CourseName.Length > 22 ? item.CourseName.Substring(0, 22) + "..." : item.CourseName)
+                                            @if (rank == 1) { <span class="top-badge">🏆 TOP</span> }
+                                        </span>
+                                        <span class="fw-bold text-success" style="font-size:0.85rem;">@item.Earnings.ToString("N0") ₫</span>
+                                    </div>
+                                    <div class="progress-mini">
+                                        <div class="bar" style="width:@percent%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            rank++;
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="bi bi-trophy"></i>
+                            <p>Chưa có khóa học nổi bật</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng chi tiết -->
+        <div class="chart-card mt-2">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-table me-2 text-secondary"></i> Chi tiết theo từng khóa học</h5>
+                <span class="badge bg-light text-secondary border">@Model.Count() khóa học</span>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="income-table">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Khóa học</th>
+                                <th class="text-center">Học viên</th>
+                                <th class="text-end">Doanh thu khóa</th>
+                                <th class="text-center">Hoa hồng</th>
+                                <th class="text-end">Thu nhập của bạn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="course-thumb">
+                                                @if (!string.IsNullOrEmpty(item.Thumbnail))
+                                                {
+                                                    <img src="@item.Thumbnail" alt="thumb" />
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-book-half"></i>
+                                                }
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-dark" style="font-size:0.9rem;">@item.CourseName</div>
+                                                <div class="text-muted" style="font-size:0.78rem;">@item.TotalOrders đơn hoàn thành</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border fw-semibold">
+                                            <i class="bi bi-person me-1"></i>@item.TotalOrders
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-semibold text-dark">@item.CourseRevenue.ToString("N0") ₫</td>
+                                    <td class="text-center">
+                                        <span class="commission-badge">@item.CommissionRate%</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="earnings-pill">@item.Earnings.ToString("N0") ₫</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#f8fafc; border-top: 2px solid #e2e8f0;">
+                                <td colspan="4" class="fw-bold text-end text-muted" style="font-size:0.9rem;">TỔNG THU NHẬP</td>
+                                <td class="text-end">
+                                    <span class="fw-bold text-success" style="font-size:1.05rem;">
+                                        @ViewBag.TotalIncome.ToString("N0") ₫
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h6>Chưa có dữ liệu thu nhập</h6>
+                    <p class="small">Dữ liệu sẽ xuất hiện khi có học viên đăng ký và thanh toán thành công</p>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function () {
+        const labels = @Html.Raw(ViewBag.ChartLabels ?? "[]");
+        const data   = @Html.Raw(ViewBag.ChartData   ?? "[]");
+
+        if (!labels.length) return;
+
+        const ctx = document.getElementById('incomeChart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Thu nhập (₫)',
+                    data: data,
+                    backgroundColor: labels.map((_, i) => {
+                        const colors = [
+                            'rgba(102,126,234,0.8)',
+                            'rgba(118,75,162,0.8)',
+                            'rgba(17,153,142,0.8)',
+                            'rgba(245,158,11,0.8)',
+                            'rgba(59,130,246,0.8)',
+                            'rgba(239,68,68,0.8)',
+                        ];
+                        return colors[i % colors.length];
+                    }),
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y.toLocaleString('vi-VN') + ' ₫'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            callback: val => (val / 1000000).toFixed(1) + 'M'
+                        }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    })();
+</script>
+}

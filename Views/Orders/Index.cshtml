@@ -1,0 +1,124 @@
+@model IEnumerable<SmartTutor.Models.Order>
+@{ ViewData["Title"] = "Quản lý Đơn hàng"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Quản lý Đơn hàng</h2>
+        <small class="text-muted">Kiểm tra và phê duyệt thanh toán từ học viên</small>
+    </div>
+    @if ((int)ViewBag.WaitingCount > 0)
+    {
+        <span class="badge bg-danger fs-6 py-2 px-3">
+            <i class="bi bi-bell-fill me-1"></i> @ViewBag.WaitingCount đơn chờ duyệt
+        </span>
+    }
+</div>
+
+
+<!-- Bố cục hợp nhất theo yêu cầu (Đã gỡ các Tab lọc cồng kềnh) -->
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr class="text-secondary small text-uppercase">
+                    <th class="ps-4">Thanh toán</th>
+                    <th>Học viên & Khóa học</th>
+                    <th class="text-end">Tài chính</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end pe-4">Xử lý thanh toán</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 opacity-25"></i>
+                            <p class="mb-0">Không có dữ liệu trong mục này.</p>
+                        </td>
+                    </tr>
+                }
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="small text-muted mb-1">#@order.OrderID</div>
+                            <div class="small fw-bold">@order.OrderDate.ToString("dd/MM/yyyy")</div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="btn btn-sm btn-light rounded-circle me-3" style="width:36px;height:36px;line-height:24px;">
+                                    <i class="bi bi-person text-secondary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">@order.Student?.FullName</div>
+                                    <div class="small text-primary fw-medium">@order.Course?.CourseName</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="fw-bold text-dark">@order.TotalPrice.ToString("N0") ₫</div>
+                            <div class="small text-success">Đã đóng: @order.PaidAmount.ToString("N0") ₫</div>
+                            @if (order.TotalPrice > order.PaidAmount)
+                            {
+                                <div class="small text-danger fw-bold">Nợ: @((order.TotalPrice - order.PaidAmount).ToString("N0")) ₫</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @{
+                                var statusClass = order.PaymentStatus switch {
+                                    PaymentStatus.Completed => "bg-success",
+                                    PaymentStatus.Partial => "bg-warning text-dark",
+                                    PaymentStatus.Rejected => "bg-danger",
+                                    PaymentStatus.Pending => "bg-light text-muted border",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge rounded-pill @statusClass px-3 py-2">
+                                @(order.PaymentStatus == PaymentStatus.Partial ? (order.PaidAmount > 0 ? "Còn nợ" : "Chờ duyệt") : 
+                                  order.PaymentStatus == PaymentStatus.Completed ? "Đã xong" : 
+                                  order.PaymentStatus == PaymentStatus.Rejected ? "Đã từ chối" : "Chưa thanh toán")
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            @if (order.PaymentStatus != PaymentStatus.Completed)
+                            {
+                                <form asp-action="RecordPayment" method="post" class="d-inline-block">
+                                    <input type="hidden" name="orderId" value="@order.OrderID" />
+                                    <input type="hidden" name="filter" value="@ViewBag.Filter" />
+                                    <div class="input-group input-group-sm" style="width: 200px;">
+                                        <input type="number" name="amountPaid" class="form-control border-primary" 
+                                               placeholder="Số tiền..." 
+                                               value="@((int)(order.TotalPrice - order.PaidAmount))" required />
+                                        <button class="btn btn-primary" type="submit" title="Ghi nhận tiền"><i class="bi bi-check-lg"></i></button>
+                                    </div>
+                                </form>
+                                <form asp-action="Reject" method="post" class="d-inline-block ms-1" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn hủy giao dịch này?')">
+                                    <input type="hidden" name="orderId" value="@order.OrderID" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm border-0" title="Từ chối/Hủy">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-action="Invoice" asp-route-id="@order.OrderID" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> Xuất hóa đơn
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link { border: none; color: #6c757d; transition: all 0.3s; }
+    .nav-tabs .nav-link:hover { color: #0d6efd; background: #f8f9fa; }
+    .nav-tabs .nav-link.active { color: #0d6efd; background: #e7f1ff; border-radius: 8px; }
+    .table thead th { border-top: none; }
+    .card { overflow: hidden; }
+</style>

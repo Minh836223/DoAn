@@ -1,0 +1,269 @@
+@model SmartTutor.Models.Course
+@{ 
+    ViewData["Title"] = "Học tập: " + Model.CourseName; 
+    var currentLesson = ViewBag.CurrentLesson as SmartTutor.Models.Lesson;
+    var submissions = ViewBag.Submissions as List<SmartTutor.Models.Submission> ?? new List<SmartTutor.Models.Submission>();
+    var completions = ViewBag.Completions as List<int> ?? new List<int>();
+}
+
+<div class="row fade-in-up">
+    <!-- Cột Nội dung bài học (Bên trái) -->
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0 text-dark">@Model.CourseName</h2>
+            <a asp-action="MyLearning" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-none">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        @if (TempData["SuccessMsg"] != null)
+        {
+            <div class="alert alert-success alert-dismissible shadow-sm fade show rounded-3 border-0 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMsg"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMsg"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible shadow-sm fade show rounded-3 border-0 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMsg"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (currentLesson != null)
+        {
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4 bg-white">
+                <div class="card-header bg-white py-3 border-bottom border-light">
+                    <h4 class="mb-0 fw-bold"><span class="text-primary opacity-50 me-2">Bài @currentLesson.OrderNumber.</span> @currentLesson.Title</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.IsLocked == true)
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-lock-fill text-warning" style="font-size: 5rem; filter: drop-shadow(0 0 10px rgba(245,158,11,0.2));"></i>
+                            <h3 class="mt-4 fw-bold text-dark">Nội dung này đang bị khóa</h3>
+                            <p class="text-muted mb-4 fs-6 mx-auto" style="max-width: 500px;">Bạn cần hoàn tất học phí còn thiếu để mở khóa toàn bộ bài học và tài liệu của khóa học này.</p>
+                            <div class="d-inline-block bg-danger text-white rounded-pill px-4 py-2 mb-4 shadow-sm">
+                                <span class="small me-1">Số dư nợ:</span>
+                                <span class="fw-bold fs-5">@(((decimal)ViewBag.DebtAmount).ToString("N0")) đ</span>
+                            </div>
+                            <br/>
+                            <a asp-action="Checkout" asp-route-courseId="@Model.CourseID" class="btn btn-warning px-5 py-3 rounded-pill fw-bold shadow pulse-primary">
+                                <i class="bi bi-credit-card-fill me-2"></i> Thanh toán ngay để tiếp tục
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="lesson-content mb-5">
+                            <h5 class="fw-bold mb-3 small text-uppercase text-secondary"><i class="bi bi-body-text me-1"></i> Nội dung bài giảng</h5>
+                            <div class="lh-lg text-dark" style="white-space: pre-line;">@currentLesson.Description</div>
+                        </div>
+                    
+                        @if (!string.IsNullOrEmpty(currentLesson.MeetingLink))
+                        {
+                            <div class="alert alert-info border-0 shadow-sm rounded-3 py-3 mb-5" style="background-color: rgba(6, 182, 212, 0.05);">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-info text-white rounded-circle p-2 me-3">
+                                        <i class="bi bi-camera-video-fill"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">Phòng học trực tuyến:</strong> 
+                                        <a href="@currentLesson.MeetingLink" target="_blank" class="text-decoration-none">@currentLesson.MeetingLink <i class="bi bi-box-arrow-up-right small ms-1"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(currentLesson.RecordLink))
+                        {
+                            <div class="alert alert-light border shadow-sm rounded-3 py-3 mb-5" style="background-color: rgba(239, 68, 68, 0.03);">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-danger text-white rounded-circle p-2 me-3">
+                                        <i class="bi bi-play-btn-fill"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block" style="color: #1e293b;">Video xem lại bài giảng:</strong>
+                                        <a href="@currentLesson.RecordLink" target="_blank" class="text-decoration-none">@currentLesson.RecordLink <i class="bi bi-box-arrow-up-right small ms-1"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Tài liệu -->
+                        <div class="mb-5">
+                            <h5 class="fw-bold mb-3 small text-uppercase text-secondary border-bottom pb-2"><i class="bi bi-folder-fill me-1"></i> Tài liệu đính kèm</h5>
+                            <div class="list-group list-group-flush rounded-3">
+                                @foreach (var mat in currentLesson.Materials)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-3 bg-light-soft border-0 mb-2 rounded-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-4 me-3"></i>
+                                            <div>
+                                                <span class="text-dark fw-500">@mat.Title</span>
+                                                <small class="d-block text-muted">Tài liệu học tập chính thức</small>
+                                            </div>
+                                        </div>
+                                        <a href="@mat.FilePath" target="_blank" class="btn btn-sm btn-white border shadow-xs px-3 rounded-pill">
+                                            <i class="bi bi-download me-1"></i> Tải xuống
+                                        </a>
+                                    </div>
+                                }
+                                @if (!currentLesson.Materials.Any())
+                                {
+                                    <div class="text-center py-4 text-muted border-dashed rounded-3">
+                                        <small><i class="bi bi-info-circle me-1"></i> Không có tài liệu đính kèm cho bài học này.</small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Bài tập -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3 small text-uppercase text-secondary border-bottom pb-2"><i class="bi bi-pencil-square me-1"></i> Bài tập rèn luyện</h5>
+                            @foreach (var assignment in currentLesson.StudentAssignments)
+                            {
+                                var sub = submissions.FirstOrDefault(s => s.AssignmentID == assignment.AssignmentID);
+                                <div class="card mb-4 border-light shadow-xs rounded-3 overflow-hidden">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div>
+                                                <h6 class="fw-bold mb-1">@assignment.Title</h6>
+                                                <span class="badge bg-primary-soft text-primary rounded-pill small" style="background-color: rgba(99,102,241,0.1); font-size: 0.7rem;">
+                                                    @(assignment.Type == SmartTutor.Models.AssignmentType.Essay ? "Tự luận" : "Trắc nghiệm")
+                                                </span>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="text-danger small fw-500 d-block"><i class="bi bi-clock-history me-1"></i> Hạn: @(assignment.Deadline?.ToString("dd/MM HH:mm") ?? "N/A")</span>
+                                            </div>
+                                        </div>
+                                        
+                                        @if (sub != null)
+                                        {
+                                            <div class="p-3 rounded-3 bg-success-soft mb-3 border-0" style="background-color: rgba(16, 185, 129, 0.05);">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="text-success small fw-bold"><i class="bi bi-patch-check-fill me-1"></i> Đã nộp ngày @sub.SubmissionDate.ToString("dd/MM")</span>
+                                                    @if (!string.IsNullOrEmpty(sub.FilePath))
+                                                    {
+                                                        <a href="@sub.FilePath" target="_blank" class="btn btn-xs btn-outline-success rounded-pill px-3" style="font-size: 0.75rem;">Xem bài nộp</a>
+                                                    }
+                                                </div>
+                                                @if (sub.Grade.HasValue)
+                                                {
+                                                    <div class="mt-2 pt-2 border-top border-success border-opacity-10">
+                                                        <div class="d-flex justify-content-between">
+                                                            <span class="small fw-bold text-dark">Điểm: <span class="text-primary fs-5">@sub.Grade</span>/10</span>
+                                                            <span class="text-muted extra-small fst-italic">Phản hồi: @sub.Feedback</span>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+
+                                        @if (assignment.Type == SmartTutor.Models.AssignmentType.Essay)
+                                        {
+                                            <form asp-action="SubmitAssignment" method="post" enctype="multipart/form-data" class="mt-3 p-3 rounded-3 bg-light-soft border">
+                                                <input type="hidden" name="assignmentId" value="@assignment.AssignmentID" />
+                                                <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                                <input type="hidden" name="lessonId" value="@currentLesson.LessonID" />
+                                                
+                                                <div class="row g-2 align-items-center">
+                                                    <div class="col-8">
+                                                        <input type="file" name="file" class="form-control form-control-sm border-0 shadow-xs" />
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <button class="btn btn-primary btn-sm w-100 rounded-pill shadow-xs" type="submit">
+                                                            @(sub != null ? "Nộp lại" : "Nộp bài")
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        }
+                                        else if (assignment.Type == SmartTutor.Models.AssignmentType.Quiz)
+                                        {
+                                            <div class="text-center p-3 bg-warning-soft rounded-3 border-dashed border-warning" style="background-color: rgba(245, 158, 11, 0.05);">
+                                                <a asp-action="TakeQuiz" asp-route-assignmentId="@assignment.AssignmentID" asp-route-courseId="@Model.CourseID" asp-route-lessonId="@currentLesson.LessonID" class="btn btn-warning btn-sm fw-bold px-4 rounded-pill shadow-sm">
+                                                    <i class="bi bi-pencil-fill me-1"></i> @(sub != null ? "Làm lại bài thi" : "Bắt đầu bài thi")
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Điểm danh -->
+                        <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center bg-white p-4 rounded-4 shadow-sm border border-light">
+                            <div class="d-none d-sm-block">
+                                <h6 class="mb-1 text-dark fw-bold">Xác nhận hoàn thành</h6>
+                                <small class="text-muted">Đừng quên đánh dấu sau khi đã học xong nhé!</small>
+                            </div>
+                            <form asp-action="ToggleLessonCompletion" method="post">
+                                <input type="hidden" name="lessonId" value="@currentLesson.LessonID" />
+                                <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                @if (completions.Contains(currentLesson.LessonID))
+                                {
+                                    <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 py-2"><i class="bi bi-check-all fs-5 me-2"></i> Đã hoàn thành</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-outline-primary fw-bold rounded-pill px-4 py-2"><i class="bi bi-circle me-2"></i> Chưa hoàn thành</button>
+                                }
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Cột Danh sách bài học (Sidebar phải) -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 sticky-top bg-white" style="top: 6rem; overflow: hidden;">
+            <div class="card-header bg-dark text-white fw-bold py-3 border-0">
+                <i class="bi bi-collection-play me-2"></i> Lộ trình học tập
+            </div>
+            <div class="list-group list-group-flush lesson-sidebar">
+                @foreach (var lesson in Model.Lessons.OrderBy(l => l.OrderNumber))
+                {
+                    bool isActive = currentLesson != null && currentLesson.LessonID == lesson.LessonID;
+                    bool isCompleted = completions.Contains(lesson.LessonID);
+                    <a asp-action="Study" asp-route-id="@Model.CourseID" asp-route-lessonId="@lesson.LessonID" 
+                       class="list-group-item list-group-item-action py-3 @(isActive ? "active-lesson" : "") d-flex justify-content-between align-items-center border-bottom border-light">
+                        <div class="text-truncate flex-grow-1 ps-2">
+                             @if (isCompleted) {
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            } else {
+                                <i class="bi bi-play-circle me-2 @(isActive ? "text-primary" : "text-muted")"></i>
+                            }
+                            <span class="small @(isActive ? "fw-bold" : "")">B. @lesson.OrderNumber: @lesson.Title</span>
+                        </div>
+                        @if (isActive) {
+                             <span class="badge bg-primary-soft text-primary rounded-circle p-1" style="background-color: rgba(99,102,241,0.1);"><i class="bi bi-chevron-right small"></i></span>
+                        }
+                    </a>
+                }
+            </div>
+            <div class="card-footer bg-light border-0 text-center py-3">
+                 <div class="small text-muted mb-1">Tiến độ tổng thể</div>
+                 <div class="progress" style="height: 6px;">
+                     <div class="progress-bar progress-bar-gradient" style="width: @(completions.Count * 100 / (Model.Lessons.Any() ? Model.Lessons.Count : 1))%;"></div>
+                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .active-lesson { background-color: rgba(99,102,241,0.05) !important; border-left: 4px solid var(--primary) !important; color: var(--primary) !important; }
+    .lesson-sidebar .list-group-item { transition: all 0.2s ease; border-left: 4px solid transparent; }
+    .lesson-sidebar .list-group-item:hover { background-color: #f8fafc; border-left: 4px solid #cbd5e1; }
+    .btn-xs { padding: 0.2rem 0.5rem; font-size: 0.7rem; }
+    .bg-light-soft { background-color: #f8fafc; }
+    .border-dashed { border: 1px dashed #e2e8f0 !important; }
+    .fw-500 { font-weight: 500; }
+    .shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .btn-white { background: white; color: #64748b; }
+    .btn-white:hover { background: #f8fafc; }
+</style>

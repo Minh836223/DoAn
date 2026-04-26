@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+@inject SmartTutor.Data.ApplicationDbContext _context
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartTutor</title>
+    <!-- Modern Bootswatch Theme (Zephyr) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/zephyr/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartTutor.styles.css" asp-append-version="true" />
+    <!-- SweetAlert2 for modern modals -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: #f8f9fa;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            flex-shrink: 0;
+            z-index: 1030;
+        }
+
+        /* Main wrapper to hold Sidebar and Content */
+        .main-wrapper {
+            flex-grow: 1;
+            display: flex;
+            overflow: hidden; /* Prevent body scroll, let content scroll */
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background-color: #343a40; /* Dark sidebar */
+            color: #fff;
+            flex-shrink: 0;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.75);
+            padding: 0.8rem 1.5rem;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: #fff;
+            background-color: rgba(255,255,255,.1);
+            border-left-color: #0dcaf0; /* Cyan highlight */
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-heading {
+            padding: 1rem 1.5rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.5);
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex-grow: 1;
+            overflow-y: auto; /* Scroll inside the content area */
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .inner-content {
+            flex-grow: 1; /* Push footer down if content is short */
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+            margin-bottom: 2rem;
+        }
+
+        /* Footer inside content area */
+        .content-footer {
+            flex-shrink: 0;
+            text-align: center;
+            color: #6c757d;
+            padding: 1rem 0;
+        }
+
+        /* Search bar placeholder */
+        .navbar-search-input::placeholder { color: #cbd5e1 !important; opacity: 0.8; }
+        /* Search bar placeholder & Select Fix */
+        .navbar-search-input::placeholder { color: #cbd5e1 !important; opacity: 0.8; }
+        .navbar-search-input:focus { background:#1e3a5f !important; color:#ffffff !important; outline:none; box-shadow:none; }
+        
+        .footer-select-custom {
+            background-color: #1e3a5f !important;
+            color: #ffffff !important;
+            border-color: #4f6fa0 !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 0.75rem center !important;
+            background-size: 16px 12px !important;
+            padding-right: 2.5rem !important;
+        }
+
+        /* Footer Alignment System */
+        .footer-header { display:flex; align-items:center; margin-bottom:1.5rem; text-transform:uppercase; letter-spacing:1.5px; }
+        .footer-header i { width:24px; text-align:left; flex-shrink:0; margin-right:8px; font-size:1.1rem; }
+        
+        .footer-nav-item { display:flex; align-items:center; margin-bottom:12px; }
+        .footer-nav-item .fn-icon { width:24px; text-align:left; flex-shrink:0; color:#818cf8; font-size:1rem; }
+        .footer-nav-item a { color:#ffffff !important; text-decoration:none; transition:color 0.2s; font-size:0.95rem; }
+        .footer-nav-item a:hover { color:#c7d2fe !important; }
+
+        .footer-info-item { display:flex; align-items:start; margin-bottom:12px; font-size:0.95rem; color:#ffffff; }
+        .footer-info-item .fi-icon { width:24px; text-align:left; flex-shrink:0; margin-top:2px; color:#818cf8; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm py-2" style="background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%); border-bottom:2px solid #6366f1;">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand d-flex align-items-center fw-bold text-white px-2 py-1 rounded" 
+                   asp-controller="@(User.IsInRole("Admin") ? "Dashboard" : (User.IsInRole("Instructor") ? "Instructor" : "Home"))" 
+                   asp-action="Index">
+                    <i class="bi bi-mortarboard-fill fs-3 me-2" style="color:#818cf8;"></i> SmartTutor
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end align-items-center">
+                    <!-- ════════════ SEARCH BAR IN HEADER (Hidden for Instructor/Admin) ════════════ -->
+                    @if (!User.IsInRole("Instructor") && !User.IsInRole("Admin"))
+                    {
+                        <form asp-controller="Home" asp-action="Index" method="get" class="d-flex mx-auto flex-grow-1 px-lg-5" style="max-width: 800px;">
+                            <div class="input-group input-group-sm">
+                                <select name="categoryId" class="form-select footer-select-custom" style="max-width:200px;">
+                                    <option value="">Tất cả danh mục</option>
+                                    @{
+                                        var categories = _context.Categories.ToList();
+                                        var currentCatId = ViewContext.HttpContext.Request.Query["categoryId"].ToString();
+                                    }
+                                    @foreach (var cat in categories)
+                                    {
+                                        bool sel = currentCatId == cat.CategoryID.ToString();
+                                        <option value="@cat.CategoryID" selected="@(sel ? "selected" : null)">@cat.CategoryName</option>
+                                    }
+                                </select>
+                                <input type="text" name="searchQuery" 
+                                       class="form-control navbar-search-input" 
+                                       style="background:#1e3a5f; color:#e2e8f0; border-color:#4f6fa0;"
+                                       placeholder="Tìm kiếm khóa học..." 
+                                       value="@ViewContext.HttpContext.Request.Query["searchQuery"]" />
+                                <button class="btn px-3" type="submit" style="background:#6366f1; color:white; border-color:#6366f1;">
+                                    <i class="bi bi-search"></i> Tìm kiếm
+                                </button>
+                            </div>
+                        </form>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Student"))
+                    {
+                        <a asp-area="" asp-controller="Student" asp-action="MyLearning" class="btn btn-light rounded-pill px-3 me-3 btn-sm border-2 shadow-sm">
+                             <i class="bi bi-play-circle-fill me-1 text-primary"></i> <span class="fw-bold">Lớp học của tôi</span>
+                        </a>
+                    }
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-wrapper">
+        @{
+            var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+            var action = ViewContext.RouteData.Values["Action"]?.ToString();
+            bool isDashboardPage = controller != "Home" && controller != "Account";
+            bool showSidebar = User.Identity?.IsAuthenticated == true && isDashboardPage;
+        }
+        
+        <!-- SIDEBAR (Chỉ hiển thị trong các trang Dashboard) -->
+        @if (showSidebar)
+        {
+            <div class="sidebar shadow">
+                
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-heading">Admin Dashboard</div>
+                    <ul class="nav flex-column mb-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Tổng quan</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Quản lý Người dùng</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Quản lý Danh mục</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Courses" asp-action="Index"><i class="bi bi-book"></i> Quản lý Khóa học</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="CourseDiscounts" asp-action="Index"><i class="bi bi-percent"></i> Quản lý Khuyến mãi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Enrollments" asp-action="Index"><i class="bi bi-shield-lock"></i> Quản lý Bảo lưu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Quản lý Đơn hàng</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="ManageReviews"><i class="bi bi-chat-right-quote"></i> Quản lý Đánh giá</a>
+                        </li>
+                        <li class="nav-item border-top mt-2 pt-2">
+                            <a class="nav-link" asp-area="" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear-fill"></i> Cấu hình hệ thống</a>
+                        </li>
+                    </ul>
+                }
+                else if (User.IsInRole("Instructor"))
+                {
+                    <div class="sidebar-heading">Giảng viên</div>
+                    <ul class="nav flex-column mb-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Instructor" asp-action="Index"><i class="bi bi-journal-code"></i> Lớp học của tôi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="InstructorDashboard" asp-action="Assignments"><i class="bi bi-check2-square"></i> Chấm điểm bài tập</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="InstructorDashboard" asp-action="IncomeReport"><i class="bi bi-cash-stack"></i> Báo cáo thu nhập</a>
+                        </li>
+
+                    </ul>
+                }
+                else if (User.IsInRole("Student"))
+                {
+                    <div class="sidebar-heading">Học viên</div>
+                    <ul class="nav flex-column mb-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Student" asp-action="MyLearning"><i class="bi bi-laptop"></i> Khóa học của tôi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Student" asp-action="Profile"><i class="bi bi-person-badge"></i> Hồ sơ cá nhân</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Student" asp-action="MyReviews"><i class="bi bi-star-fill"></i> Đánh giá khóa học</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Xem trang chủ</a>
+                        </li>
+                    </ul>
+                }
+            </div>
+        }
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="content-area @(showSidebar ? "" : "p-0")">
+            <!-- NOTIFICATIONS AREA -->
+            <div class="container-fluid px-4 mt-3">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 border-start border-4 border-success" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 border-start border-4 border-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+
+            @if (isDashboardPage)
+            {
+                <div class="inner-content mx-4 mb-4">
+                    @RenderBody()
+                </div>
+            }
+            else
+            {
+                <div class="container py-4 flex-grow-1">
+                    @RenderBody()
+                </div>
+            }
+            
+            @if (User.IsInRole("Admin") || User.IsInRole("Instructor"))
+            {
+                <!-- Footer gọn cho Admin / Giảng viên -->
+                <footer class="content-footer mt-auto py-3 px-4 d-flex justify-content-between align-items-center"
+                        style="background:#1e293b; border-top:2px solid #6366f1; color:#94a3b8; font-size:0.85rem; letter-spacing:0.3px;">
+                    <span class="d-flex align-items-center">
+                        <i class="bi bi-mortarboard-fill me-2" style="color:#818cf8; font-size:1.1rem;"></i>
+                        <strong class="text-white me-2">SmartTutor</strong>
+                        <span style="opacity:0.8;">— Nền tảng quản lý học tập thông minh</span>
+                    </span>
+                    <span class="d-flex align-items-center gap-3">
+                        <span class="d-flex align-items-center"><i class="bi bi-robot me-1" style="color:#818cf8;"></i> AI Powered</span>
+                        <span style="opacity:0.3;">|</span>
+                        <span class="d-flex align-items-center"><i class="bi bi-shield-check me-1" style="color:#4ade80;"></i> Bảo mật</span>
+                    </span>
+                </footer>
+            }
+            else
+            {
+                <!-- Footer đầy đủ cho Học viên / Trang công khai -->
+                <footer class="content-footer mt-auto" style="background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%); color:#ffffff; border-top:3px solid #6366f1;">
+                    <div class="container-fluid px-5 py-5 text-start">
+                        <div class="row g-4">
+
+                            <!-- Cột 1: Thương hiệu -->
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-mortarboard-fill me-2" style="font-size:1.6rem;color:#818cf8;"></i>
+                                    <span class="fw-bold text-white" style="font-size:1.3rem;">SmartTutor</span>
+                                </div>
+                                <p class="small mb-4" style="line-height:1.7; color:rgba(255,255,255,0.85);">
+                                    Nền tảng học trực tuyến thông minh — kết nối học viên với giảng viên chất lượng, được hỗ trợ bởi công nghệ AI tiên tiến.
+                                </p>
+                                <div class="d-flex gap-2">
+                                    <span class="badge rounded-pill px-3 py-2" style="background:#1e3a5f;color:#60a5fa;font-size:0.75rem;border:1px solid #3b82f6;">
+                                        <i class="bi bi-robot me-1"></i> AI Powered
+                                    </span>
+                                    <span class="badge rounded-pill px-3 py-2" style="background:#064e3b;color:#34d399;font-size:0.75rem;border:1px solid #10b981;">
+                                        <i class="bi bi-shield-check me-1"></i> Bảo mật
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Cột 2: Liên kết nhanh -->
+                            <div class="col-md-4">
+                                <h6 class="text-white fw-bold footer-header">
+                                    <i class="bi bi-grid-fill"></i> Liên kết nhanh
+                                </h6>
+                                <div class="footer-nav-item">
+                                    <span class="fn-icon"><i class="bi bi-house"></i></span>
+                                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                                </div>
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <div class="footer-nav-item">
+                                        <span class="fn-icon"><i class="bi bi-laptop"></i></span>
+                                        <a asp-controller="Student" asp-action="MyLearning">Lớp học của tôi</a>
+                                    </div>
+                                    <div class="footer-nav-item">
+                                        <span class="fn-icon"><i class="bi bi-person-badge"></i></span>
+                                        <a asp-controller="Student" asp-action="Profile">Hồ sơ cá nhân</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="footer-nav-item">
+                                        <span class="fn-icon"><i class="bi bi-person-plus"></i></span>
+                                        <a asp-controller="Account" asp-action="Register">Đăng ký học</a>
+                                    </div>
+                                    <div class="footer-nav-item">
+                                        <span class="fn-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+                                        <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Cột 3: Hỗ trợ -->
+                            <div class="col-md-4">
+                                <h6 class="text-white fw-bold footer-header">
+                                    <i class="bi bi-headset"></i> Hỗ trợ học viên
+                                </h6>
+                                <div class="footer-info-item">
+                                    <span class="fi-icon"><i class="bi bi-telephone-fill" style="color:#4ade80;"></i></span>
+                                    <span>Hotline/Zalo: <strong class="text-white ms-1">0565.242.280</strong></span>
+                                </div>
+                                <div class="footer-info-item">
+                                    <span class="fi-icon"><i class="bi bi-envelope-fill" style="color:#fbbf24;"></i></span>
+                                    <span>Email: <strong class="text-white ms-1">support@smarttutor.edu.vn</strong></span>
+                                </div>
+                                <div class="footer-info-item">
+                                    <span class="fi-icon"><i class="bi bi-clock-fill"></i></span>
+                                    <span>Thời gian: <strong class="text-white ms-1">8:00 – 22:00</strong> (T2-CN)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            }
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (!User.IsInRole("Admin"))
+    {
+        <partial name="_ChatbotPartial" />
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+    
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+    
+    <script>
+        // Global delete confirmation using SweetAlert2
+        function confirmDelete(event, message) {
+            event.preventDefault();
+            const form = event.currentTarget.form || event.currentTarget.closest('form');
+            
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: message || "Dữ liệu này sẽ bị xóa vĩnh viễn và không thể khôi phục!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: '<i class="bi bi-trash me-1"></i> Xác nhận xóa',
+                cancelButtonText: 'Hủy',
+                customClass: {
+                    confirmButton: 'btn btn-danger px-4 py-2 mx-2 rounded-pill fw-bold shadow-sm',
+                    cancelButton: 'btn btn-light px-4 py-2 mx-2 rounded-pill border fw-bold shadow-sm'
+                },
+                buttonsStyling: false,
+                reverseButtons: true,
+                background: '#ffffff',
+                color: '#1e293b'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+
+        $(document).ready(function () {
+
+            var currentPath = window.location.pathname;
+            $('.sidebar .nav-link').each(function () {
+                var href = $(this).attr('href');
+                if (currentPath === href || currentPath.startsWith(href + '/')) {
+                    if(href !== '/') { // Don't match root to everything
+                        $(this).addClass('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

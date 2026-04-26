@@ -1,0 +1,117 @@
+@model IEnumerable<SmartTutor.Models.CourseReview>
+@{
+    ViewData["Title"] = "Quản lý Đánh giá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0 text-primary">
+                    <i class="bi bi-chat-right-quote-fill me-2"></i> Danh sách Đánh giá & Phê duyệt
+                </h4>
+                <span class="badge bg-info text-dark rounded-pill px-3">Tổng cộng: @Model.Count()</span>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4 border-0">Học viên</th>
+                            <th class="border-0">Khóa học</th>
+                            <th class="border-0 text-center">Đánh giá</th>
+                            <th class="border-0" style="width: 30%;">Nội dung nhận xét</th>
+                            <th class="border-0">Ngày gửi</th>
+                            <th class="border-0 text-center">Trạng thái</th>
+                            <th class="text-end pe-4 border-0">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary text-white rounded-circle p-2 me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <span class="fw-semibold">@(item.Student?.FullName ?? "Học viên #" + item.StudentID)</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 180px;" title="@item.Course?.CourseName">
+                                        @item.Course?.CourseName
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="text-warning small text-nowrap">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi @(i <= item.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <p class="mb-0 small text-dark lh-sm fst-italic">"@item.Comment"</p>
+                                </td>
+                                <td class="small text-muted">
+                                    @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td class="text-center">
+                                    @if (item.IsVisible)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3">
+                                            <i class="bi bi-eye-fill me-1"></i> Công khai
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-muted border border-secondary rounded-pill px-3">
+                                            <i class="bi bi-eye-slash-fill me-1"></i> Đã ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <form asp-action="ToggleReviewVisibility" asp-route-id="@item.ReviewID" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm @(item.IsVisible ? "btn-outline-secondary" : "btn-primary") px-3 rounded-pill fw-bold">
+                                                <i class="bi @(item.IsVisible ? "bi-toggle-on" : "bi-toggle-off") me-1"></i>
+                                                @(item.IsVisible ? "Ẩn" : "Duyệt")
+                                            </button>
+                                        </form>
+                                        <form asp-action="DeleteReview" asp-route-id="@item.ReviewID" method="post" class="d-inline" onsubmit="confirmDelete(event, 'Bạn có muốn xóa vĩnh viễn đánh giá này không?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 rounded-pill">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted fst-italic">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                    Chưa có đánh giá nào được gửi lên hệ thống.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-subtle { background-color: #d1e7dd !important; }
+    .bg-secondary-subtle { background-color: #e2e3e5 !important; }
+    .table-hover tbody tr:hover { background-color: #f8f9fa; }
+    .btn-primary { background-color: #0d6efd; border-color: #0d6efd; }
+    .btn-primary:hover { background-color: #0b5ed7; border-color: #0a58ca; }
+</style>

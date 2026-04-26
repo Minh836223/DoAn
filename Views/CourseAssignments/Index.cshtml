@@ -1,0 +1,66 @@
+@model IEnumerable<SmartTutor.Models.CourseAssignment>
+@{ ViewData["Title"] = "Gán Giảng viên"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Giảng viên: <span class="text-primary">@ViewBag.CourseName</span></h2>
+    <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Về Danh sách Khóa học</a>
+</div>
+
+<p>
+    <a asp-action="Create" asp-route-courseId="@ViewBag.CourseId" class="btn btn-primary"><i class="bi bi-person-plus"></i> Gán giảng viên mới</a>
+</p>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Giảng viên</th>
+                    <th>Email</th>
+                    <th>Hoa hồng (%)</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày gán</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var item in Model) {
+                <tr>
+                    <td class="fw-bold">@item.Instructor.User.FullName</td>
+                    <td>@item.Instructor.User.Email</td>
+                    <td><span class="badge bg-success">@item.CommissionRate %</span></td>
+                    <td>
+                        @if (item.Status == SmartTutor.Models.AssignmentStatus.Pending)
+                        {
+                            <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                        }
+                        else if (item.Status == SmartTutor.Models.AssignmentStatus.Accepted)
+                        {
+                            <span class="badge bg-primary">Đã nhận lớp</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Đã từ chối</span>
+                        }
+                    </td>
+                    <td>@item.AssignedAt.ToShortDateString()</td>
+                    <td class="text-center d-flex gap-1 justify-content-center">
+                        @if (item.Status == SmartTutor.Models.AssignmentStatus.Pending)
+                        {
+                            <form asp-action="ResendInvitation" asp-route-id="@item.AssignmentID" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Gửi lại email thông báo"><i class="bi bi-send-plus"></i> Mail lại</button>
+                            </form>
+                        }
+                        <form asp-action="Delete" asp-route-id="@item.AssignmentID" method="post" style="display:inline;" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn hủy gán giảng viên này khỏi khóa học?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-person-x"></i> Hủy gán</button>
+                        </form>
+                    </td>
+                </tr>
+        }
+            @if (!Model.Any()) {
+                <tr><td colspan="6" class="text-center py-4 text-muted">Chưa có giảng viên nào phụ trách.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

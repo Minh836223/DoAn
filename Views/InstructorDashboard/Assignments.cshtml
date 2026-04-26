@@ -1,0 +1,33 @@
+@model IEnumerable<SmartTutor.Models.StudentAssignment>
+@{ ViewData["Title"] = "Quản lý Bài tập"; }
+
+<h2>Bài tập & Chấm điểm</h2>
+<hr />
+
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Tiêu đề Bài tập</th>
+            <th>Khóa học - Bài giảng</th>
+            <th>Loại</th>
+            <th>Hạn nộp</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Title</td>
+            <td>@item.Lesson.Course.CourseName - Bài @item.Lesson.OrderNumber</td>
+            <td>@(item.Type == SmartTutor.Models.AssignmentType.Essay ? "Tự luận" : "Trắc nghiệm")</td>
+            <td>@(item.Deadline?.ToString("dd/MM/yyyy HH:mm") ?? "Không có hạn")</td>
+            <td>
+                <a asp-action="Submissions" asp-route-id="@item.AssignmentID" class="btn btn-sm btn-info">Xem Bài nộp</a>
+            </td>
+        </tr>
+}
+@if(!Model.Any()) {
+    <tr><td colspan="5" class="text-center">Chưa có bài tập nào.</td></tr>
+}
+    </tbody>
+</table>

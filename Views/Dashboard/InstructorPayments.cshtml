@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Thu nhập Giảng viên"; }
+
+<h2>Báo cáo Thu nhập Giảng viên</h2>
+<hr />
+
+<table class="table table-striped w-50">
+    <thead>
+        <tr>
+            <th>Tên Giảng viên</th>
+            <th>Tổng Thu nhập</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var earning in ViewBag.InstructorEarnings)
+    {
+        <tr>
+            <td>@earning.InstructorName</td>
+            <td class="fw-bold text-success">@string.Format("{0:N0} VNĐ", earning.TotalEarnings)</td>
+        </tr>
+    }
+    @if (ViewBag.InstructorEarnings.Count == 0)
+    {
+        <tr><td colspan="2" class="text-center">Chưa có dữ liệu thu nhập.</td></tr>
+    }
+    </tbody>
+</table>

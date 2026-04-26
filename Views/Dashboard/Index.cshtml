@@ -1,0 +1,184 @@
+@{ ViewData["Title"] = "Bảng điều khiển Quản trị"; }
+
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0 text-dark"><i class="bi bi-speedometer2 text-primary me-2"></i> Dashboard Thống kê</h2>
+        <div class="text-muted small fw-500">
+            Cập nhật lần cuối: @DateTime.Now.ToString("HH:mm dd/MM/yyyy")
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-icon bg-primary-soft text-primary rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="bi bi-people fs-4"></i>
+                        </div>
+                        <span class="badge bg-success-soft text-success rounded-pill extra-small">+12% <i class="bi bi-arrow-up-short"></i></span>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalUsers</h3>
+                    <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng người dùng</p>
+                                    </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-icon bg-info-soft text-info rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="bi bi-journal-check fs-4"></i>
+                        </div>
+                        <span class="badge bg-info-soft text-info rounded-pill extra-small">Mới: 5</span>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalCourses</h3>
+                    <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng khóa học</p>
+                                    </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-icon bg-warning-soft text-warning rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="bi bi-cart-check fs-4"></i>
+                        </div>
+                        <span class="badge bg-warning-soft text-warning rounded-pill extra-small">Tháng này</span>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalEnrollments</h3>
+                    <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng lượt đăng ký</p>
+                                    </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100 bg-primary text-white">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-icon bg-white text-primary rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="bi bi-currency-dollar fs-4"></i>
+                        </div>
+                        <i class="bi bi-graph-up-arrow fs-5 opacity-50"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">@(((decimal)ViewBag.TotalRevenue).ToString("N0"))</h3>
+                    <p class="opacity-75 small mb-0 text-uppercase tracking-wider fw-bold">Doanh thu VNĐ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .stat-card { transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.03) !important; }
+    .stat-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.05) !important; }
+    .bg-primary-soft { background-color: rgba(99,102,241,0.08); }
+    .bg-success-soft { background-color: rgba(16,185,129,0.08); }
+    .bg-info-soft { background-color: rgba(6,182,212,0.08); }
+    .bg-warning-soft { background-color: rgba(245,158,11,0.08); }
+    .bg-danger-soft { background-color: rgba(239,68,68,0.08); }
+    .bg-light-soft { background-color: #f8fafc; }
+    .btn-light-soft { background-color: #f1f5f9; color: #475569; }
+    .btn-light-soft:hover { background-color: #e2e8f0; }
+    .extra-small { font-size: 0.7rem; }
+    .fw-500 { font-weight: 500; }
+</style>
+
+<div class="row mb-5">
+    <!-- Doanh thu theo tháng -->
+    <div class="col-md-12 mb-4">
+        <h4 class="fw-bold mb-3 border-start border-4 border-info ps-2">Chi tiết Doanh thu Từng tháng (Năm @DateTime.Now.Year)</h4>
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    @{
+                        var monthlyRevenue = ViewBag.MonthlyRevenue as System.Collections.Generic.Dictionary<int, decimal>;
+                    }
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        var rev = monthlyRevenue != null && monthlyRevenue.ContainsKey(i) ? monthlyRevenue[i] : 0;
+                        <div class="col-lg-2 col-md-3 col-sm-4 col-6 border-bottom border-end p-3 text-center @(rev > 0 ? "bg-light" : "")">
+                            <h6 class="text-muted mb-2">Tháng @i</h6>
+                            <h6 class="fw-bold mb-0 @(rev > 0 ? "text-success" : "text-secondary")">@string.Format("{0:N0} ₫", rev)</h6>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top bán chạy -->
+    <div class="col-md-6">
+        <h4 class="fw-bold mb-3 border-start border-4 border-success ps-2">Top 5 Bán Chạy</h4>
+        <div class="card shadow-sm border-0">
+            <div class="list-group list-group-flush">
+                @foreach (var item in ViewBag.TopSellingCourses ?? Enumerable.Empty<dynamic>())
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-medium text-dark"><i class="bi bi-trophy-fill text-warning me-2"></i> @item.CourseName</span>
+                        <span class="badge bg-success rounded-pill px-3 py-2">@item.SalesCount lượt mua</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Mua ít nhất -->
+    <div class="col-md-6">
+        <h4 class="fw-bold mb-3 border-start border-4 border-danger ps-2">Top 5 Bán Kém</h4>
+        <div class="card shadow-sm border-0">
+            <div class="list-group list-group-flush">
+                @foreach (var item in ViewBag.WorstSellingCourses ?? Enumerable.Empty<dynamic>())
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-medium text-dark"><i class="bi bi-arrow-down-circle-fill text-danger me-2"></i> @item.CourseName</span>
+                        <span class="badge bg-secondary rounded-pill px-3 py-2">@item.SalesCount lượt mua</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h4 class="fw-bold mb-3 border-start border-4 border-warning ps-2">Chi tiết Thu nhập Giảng viên (Năm @DateTime.Now.Year)</h4>
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Tháng</th>
+                            <th>Tên Giảng viên</th>
+                            <th class="text-center">% Hoa hồng</th>
+                            <th class="text-end pe-4">Số tiền nhận được</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.InstructorMonthlyData != null)
+                        {
+                            foreach (var earning in ViewBag.InstructorMonthlyData)
+                            {
+                                <tr>
+                                    <td class="ps-4"><span class="badge bg-info text-dark">Tháng @earning.Month</span></td>
+                                    <td class="fw-medium">@earning.InstructorName</td>
+                                    <td class="text-center text-primary fw-bold">@earning.CommissionRate%</td>
+                                    <td class="text-end pe-4 fw-bold text-success">@string.Format("{0:N0} VNĐ", earning.Total)</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Chưa có dữ liệu doanh thu cho giảng viên.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+

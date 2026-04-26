@@ -1,0 +1,88 @@
+@model SmartTutor.Models.Lesson
+@{ ViewData["Title"] = "Thêm Bài học"; }
+
+<h2>Thêm Bài học mới</h2>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="CourseID" value="@ViewBag.CourseId" />
+            
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-light fw-bold">Thông tin cơ bản</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group mb-3">
+                            <label asp-for="OrderNumber" class="control-label">Thứ tự (Bài số)</label>
+                            <input asp-for="OrderNumber" class="form-control" type="number" min="1" required />
+                            <span asp-validation-for="OrderNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8 form-group mb-3">
+                            <label asp-for="Title" class="control-label">Tiêu đề bài học</label>
+                            <input asp-for="Title" class="form-control" required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="control-label">Mô tả nội dung</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="LessonDate" class="control-label">Thời gian dự kiến (Tùy chọn)</label>
+                        <input asp-for="LessonDate" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="LessonDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-light fw-bold">Link học trực tuyến & Video</div>
+                <div class="card-body">
+                    <div class="form-group mb-3">
+                        <label asp-for="MeetingLink" class="control-label">Link Zoom/Google Meet</label>
+                        <input asp-for="MeetingLink" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="MeetingLink" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label asp-for="RecordLink" class="control-label">Link Video xem lại</label>
+                        <input asp-for="RecordLink" class="form-control" placeholder="https://youtube.com/..." />
+                        <span asp-validation-for="RecordLink" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-light fw-bold">Tài liệu đính kèm</div>
+                <div class="card-body">
+                    <div class="form-group mb-0">
+                        <label class="control-label">Chọn các File tài liệu (Có thể chọn nhiều)</label>
+                        <input type="file" name="materialFiles" class="form-control" multiple />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-light fw-bold"><i class="bi bi-eye-fill text-success me-1"></i> Cài đặt Học thử</div>
+                <div class="card-body">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsPreview" class="form-check-input" type="checkbox" role="switch" id="isPreviewSwitch" />
+                        <label class="form-check-label fw-semibold" for="isPreviewSwitch">
+                            Đặt bài này làm <span class="text-success">Học thử miễn phí</span>
+                        </label>
+                    </div>
+                    <small class="text-muted">Tối đa 2 bài học thử mỗi khóa học. Khách truy cập và học viên chưa mua đều có thể xem.</small>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Lưu bài học</button>
+                <a asp-action="Index" asp-route-courseId="@ViewBag.CourseId" class="btn btn-outline-secondary ms-2"><i class="bi bi-arrow-left"></i> Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>

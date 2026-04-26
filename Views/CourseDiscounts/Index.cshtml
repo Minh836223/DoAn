@@ -1,0 +1,114 @@
+@model IEnumerable<SmartTutor.Models.CourseDiscount>
+@{
+    ViewData["Title"] = "Quản lý Khuyến mãi";
+}
+
+<div class="container-fluid px-4">
+    <h2 class="mt-4">Quản lý Khuyến mãi</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item active">Khuyến mãi</li>
+    </ol>
+
+    <div class="row mb-4">
+        <div class="col-md-12 d-flex justify-content-between align-items-center">
+            <div>
+                @if (ViewBag.CourseName != null)
+                {
+                    <h5 class="text-muted">Đang xem khuyến mãi cho: <span class="text-primary">@ViewBag.CourseName</span></h5>
+                }
+                else
+                {
+                    <h5 class="text-muted">Tất cả chương trình khuyến mãi hiện có</h5>
+                }
+            </div>
+            <div>
+                <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Tạo chiến dịch mới</a>
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-secondary ms-2"><i class="bi bi-list me-1"></i> Danh sách khóa học</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-white">
+            <i class="bi bi-table me-1"></i>
+            Danh sách khuyến mãi
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            @if (ViewBag.CourseName == null)
+                            {
+                                <th>Khóa học</th>
+                            }
+                            <th>Mô tả</th>
+                            <th class="text-center">Mức giảm</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-end px-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var now = DateTime.Now;
+                            var isActive = item.StartDate <= now && item.EndDate >= now;
+                            var isExpired = item.EndDate < now;
+
+                            <tr>
+                                @if (ViewBag.CourseName == null)
+                                {
+                                    <td class="fw-bold text-dark">@item.Course?.CourseName</td>
+                                }
+                                <td>@item.Description</td>
+                                <td class="text-center">
+                                    <span class="badge bg-danger fs-6">-@item.DiscountPercent.ToString("0")%</span>
+                                </td>
+                                <td>@item.StartDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.EndDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    @if (isActive)
+                                    {
+                                        <span class="badge rounded-pill bg-success">Đang diễn ra</span>
+                                    }
+                                    else if (isExpired)
+                                    {
+                                        <span class="badge rounded-pill bg-secondary">Đã hết hạn</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-warning text-dark">Sắp diễn ra</span>
+                                    }
+                                </td>
+                                <td class="text-end px-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.DiscountID" class="btn btn-sm btn-outline-warning" title="Sửa">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.DiscountID" method="post" onsubmit="confirmDelete(event, 'Bạn có chắc chắn muốn xóa khuyến mãi này?');" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="@(ViewBag.CourseName == null ? 7 : 6)" class="text-center py-5 text-muted">
+                                    <i class="bi bi-info-circle me-1"></i> Chưa có chương trình khuyến mãi nào được thiết lập.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

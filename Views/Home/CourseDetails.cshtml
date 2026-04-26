@@ -1,0 +1,377 @@
+@model SmartTutor.Models.Course
+@{ ViewData["Title"] = "Chi tiết Khóa học"; }
+
+<div class="row mt-4">
+    <!-- Thông tin chi tiết -->
+    <div class="col-md-8">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-white p-2 rounded shadow-sm border-0">
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.CourseName</li>
+            </ol>
+        </nav>
+        
+        <h1 class="fw-bold mb-3 display-6">@Model.CourseName</h1>
+        <div class="mb-4">
+            <span class="badge bg-primary-soft text-primary fs-6 px-3 py-2 rounded-pill border border-primary border-opacity-10" 
+                  style="background-color: rgba(99, 102, 241, 0.1);">
+                <i class="bi bi-folder2-open me-1"></i> Danh mục: @(Model.CategoryRef?.CategoryName ?? "Chung")
+            </span>
+        </div>
+
+        <h4 class="fw-bold mb-3 mt-5"><i class="bi bi-info-circle-fill text-primary me-2"></i> Giới thiệu khóa học</h4>
+        <p class="text-dark lh-lg fs-6" style="white-space: pre-line; text-align: justify;">@Model.Description</p>
+
+        <!-- Thông tin Giảng viên -->
+        <div class="mt-5 p-4 bg-white rounded-4 shadow-sm border-0 position-relative overflow-hidden" 
+             style="border-left: 6px solid var(--primary) !important;">
+            <div class="position-absolute" style="top:-30px; right:-30px; width:100px; height:100px; background: rgba(99,102,241,0.05); border-radius:50%;"></div>
+            
+            <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-person-badge-fill text-primary me-2"></i> Giảng viên hướng dẫn</h4>
+            @{
+                var mainAssignment = Model.CourseAssignments.FirstOrDefault(ca => ca.Status == SmartTutor.Models.AssignmentStatus.Accepted);
+                var instructor = mainAssignment?.Instructor;
+                var instructorUser = instructor?.User;
+            }
+
+            @if (instructorUser != null)
+            {
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        @if (!string.IsNullOrEmpty(instructorUser.Avatar))
+                        {
+                            <img src="@instructorUser.Avatar" alt="@instructorUser.FullName" class="rounded-circle border border-4 border-white shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center border border-4 border-white shadow-sm" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                        }
+                    </div>
+                    <div class="ms-4">
+                        <h5 class="fw-bold mb-1 text-primary">@instructorUser.FullName</h5>
+                        <div class="text-muted small mb-2"><i class="bi bi-award-fill me-1"></i> Giảng viên kỳ cựu tại SmartTutor</div>
+                        <div class="text-dark small" style="white-space: pre-line; max-width: 500px;">
+                            @(string.IsNullOrEmpty(instructorUser.Bio) ? "Giảng viên chưa cập nhật thông tin giới thiệu." : instructorUser.Bio)
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-3 text-muted">
+                    <i class="bi bi-info-circle me-2"></i> Thông tin giảng viên đang được cập nhật.
+                </div>
+            }
+        </div>
+
+        <h4 class="mt-5 fw-bold mb-3"><i class="bi bi-list-task text-primary me-2"></i> Nội dung bài giảng <span class="text-muted fs-6 fw-normal">(@Model.Lessons.Count bài)</span></h4>
+        <div class="accordion accordion-flush mt-3 mb-5 border-0 rounded-4 shadow-sm overflow-hidden" id="accordionLessons">
+            @foreach (var lesson in Model.Lessons.OrderBy(l => l.OrderNumber))
+            {
+                <div class="accordion-item border-bottom">
+                    <h2 class="accordion-header" id="heading-@lesson.LessonID">
+                        <button class="accordion-button collapsed fw-500 py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@lesson.LessonID" aria-expanded="false" aria-controls="collapse-@lesson.LessonID">
+                            <span class="me-3 text-muted fw-bold" style="width: 25px;">@lesson.OrderNumber.ToString("00")</span>
+                            @if (lesson.IsPreview)
+                            {
+                                <i class="bi bi-eye-fill text-success me-2"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-play-circle text-primary me-2"></i>
+                            }
+                            <span class="lesson-title">@lesson.Title</span>
+                            @if (lesson.IsPreview)
+                            {
+                                <span class="badge bg-success-soft text-success ms-2 fw-normal rounded-pill px-2" style="font-size: 0.7rem; background-color: rgba(16, 185, 129, 0.1);">Học thử</span>
+                            }
+                        </button>
+                    </h2>
+                    <div id="collapse-@lesson.LessonID" class="accordion-collapse collapse" aria-labelledby="heading-@lesson.LessonID" data-bs-parent="#accordionLessons">
+                        <div class="accordion-body bg-light-soft" style="background-color: #fafafa;">
+                            @if (!string.IsNullOrEmpty(lesson.Description))
+                            {
+                                <div class="mb-3">
+                                    <h6 class="fw-bold text-primary small mb-2"><i class="bi bi-info-circle"></i> Mô tả ngắn:</h6>
+                                    <p class="small text-muted mb-0 ms-4" style="white-space: pre-line;">@lesson.Description</p>
+                                </div>
+                            }
+                            @if (lesson.IsPreview)
+                            {
+                                <a asp-controller="Home" asp-action="PreviewLesson" asp-route-lessonId="@lesson.LessonID"
+                                   class="btn btn-success btn-sm mt-1 rounded-pill px-3 shadow-sm">
+                                    <i class="bi bi-play-fill me-1"></i> Xem thử ngay
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="text-muted small mt-2 ms-4">
+                                    <i class="bi bi-lock-fill me-1"></i> Đăng ký khóa học để xem nội dung đầy đủ.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Section: Đánh giá -->
+        <div class="mt-5 mb-5 p-4 bg-white rounded-4 shadow-sm border-0" style="border-top: 5px solid #ffc107 !important;">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-chat-heart-fill text-warning me-2"></i> Đánh giá từ học viên</h4>
+                @if (Model.CourseReviews != null && Model.CourseReviews.Any())
+                {
+                    <div class="text-end">
+                        <span class="fs-3 fw-bold text-warning">@(Math.Round(Model.CourseReviews.Average(r => (double)r.Rating), 1))</span>
+                        <span class="text-muted small">/ 5.0</span>
+                    </div>
+                }
+            </div>
+
+            @if (Model.CourseReviews != null && Model.CourseReviews.Any())
+            {
+                <div class="row">
+                    @foreach (var review in Model.CourseReviews.OrderByDescending(r => r.CreatedAt).Take(5))
+                    {
+                        <div class="col-12 mb-3">
+                            <div class="p-3 rounded-3 bg-light-soft border border-light shadow-xs">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary-soft text-primary rounded-circle p-1 me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: rgba(99,102,241,0.1);">
+                                            <i class="bi bi-person-fill small"></i>
+                                        </div>
+                                        <h6 class="fw-bold mb-0 small text-dark">@(review.Student?.FullName ?? "Học viên SmartTutor")</h6>
+                                    </div>
+                                    <div class="text-warning" style="font-size: 0.8rem;">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </div>
+                                </div>
+                                <p class="mb-1 text-muted small px-4">@review.Comment</p>
+                                <div class="text-end">
+                                    <small class="text-muted opacity-50" style="font-size: 0.7rem;">@review.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-chat-left-dots text-light display-4"></i>
+                    <p class="text-muted mb-0 mt-2 italic">Hãy là người đầu tiên chia sẻ cảm nhận về khóa học này nhé!</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Cột Mua / Checkout Sidebar -->
+    <div class="col-md-4">
+        <div class="card shadow-lg border-0 course-card sticky-top bg-white" style="top: 6rem; border-radius: 1.5rem;">
+            <div class="position-relative">
+                @if (!string.IsNullOrEmpty(Model.Thumbnail))
+                {
+                    <img src="@Model.Thumbnail" class="card-img-top" alt="@Model.CourseName" style="height: 200px; object-fit: cover; border-radius: 1.5rem 1.5rem 0 0;" />
+                }
+                else
+                {
+                    <div class="bg-primary-gradient text-white text-center py-5" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border-radius: 1.5rem 1.5rem 0 0;">
+                        <i class="bi bi-lightning-charge-fill display-3"></i>
+                    </div>
+                }
+                <div class="position-absolute top-0 start-0 m-3">
+                    <span class="badge glass-card border-0 py-2 px-3 shadow-sm text-white" style="background: rgba(15,23,42,0.4);">
+                        🔥 Bán chạy nhất
+                    </span>
+                </div>
+            </div>
+            
+            <div class="card-body p-4">
+                @{
+                    var activeDiscount = Model.CourseDiscounts?.FirstOrDefault(d => d.StartDate <= DateTime.Now && d.EndDate >= DateTime.Now);
+                    if (activeDiscount != null)
+                    {
+                        var discountedPrice = Model.Price * (1 - activeDiscount.DiscountPercent / 100);
+                        <div class="mb-4 text-center">
+                            <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
+                                <span class="text-muted text-decoration-line-through">@Model.Price.ToString("N0") đ</span>
+                                <span class="badge bg-danger rounded-pill">-@activeDiscount.DiscountPercent.ToString("0")%</span>
+                            </div>
+                            <h2 class="text-danger fw-bold">@discountedPrice.ToString("N0") VNĐ</h2>
+                        </div>
+                    }
+                    else
+                    {
+                        <h2 class="text-primary fw-bold mb-4 text-center">@Model.Price.ToString("N0") VNĐ</h2>
+                    }
+                }
+                
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    if (ViewBag.IsEnrolled == true)
+                    {
+                        <div class="alert alert-success border-0 rounded-4 shadow-sm mb-4">
+                            <i class="bi bi-check-circle-fill me-2"></i> Bạn đã sở hữu khóa học này!
+                        </div>
+                        <a asp-controller="Student" asp-action="MyLearning" class="btn btn-success btn-lg w-100 mb-3 py-3 rounded-pill shadow fw-bold">
+                            <i class="bi bi-play-circle-fill me-2"></i> Vào học ngay
+                        </a>
+                    }
+                    else if (User.IsInRole("Student"))
+                    {
+                        int currentStudents = Model.Enrollments?.Count ?? 0;
+                        bool isFull = currentStudents >= Model.MaxStudents;
+
+                        <div class="mb-3 text-center">
+                            @if (isFull)
+                            {
+                                <div class="badge bg-danger rounded-pill px-3 py-2 mb-2 w-100">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Lớp học đã đủ học viên (@Model.MaxStudents/@Model.MaxStudents)
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-lg w-100 py-3 rounded-pill shadow fw-bold disabled" disabled>
+                                    Lớp đã đủ chỗ
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="badge bg-info-soft text-info rounded-pill px-3 py-2 mb-2 w-100" style="background-color: rgba(6, 182, 212, 0.1);">
+                                    <i class="bi bi-people-fill me-1"></i> Còn lại @(Model.MaxStudents - currentStudents) chỗ trống
+                                </div>
+                                <form asp-controller="Student" asp-action="Checkout" method="get">
+                                    <input type="hidden" name="courseId" value="@Model.CourseID" />
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-pill shadow fw-bold">
+                                        Mua ngay
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning small rounded-3 border-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Đăng nhập Student để mua.
+                        </div>
+                    }
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg w-100 mb-3 py-3 rounded-pill shadow fw-bold">
+                        Đăng nhập để Mua
+                    </a>
+                }
+                
+                <p class="text-center text-muted x-small mb-3">Cam kết hoàn học phí trong 7 ngày nếu không hài lòng</p>
+                
+                <hr class="opacity-10" />
+                
+                <div class="info-list mt-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success-soft text-success rounded-circle p-2 me-3" style="background-color: rgba(16, 185, 129, 0.1);">
+                            <i class="bi bi-infinity"></i>
+                        </div>
+                        <span class="small text-dark fw-500">Quyền truy cập trọn đời</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-info-soft text-info rounded-circle p-2 me-3" style="background-color: rgba(6, 182, 212, 0.1);">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <span class="small text-dark fw-500">Trợ lý AI hỗ trợ giải bài tập</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-warning-soft text-warning rounded-circle p-2 me-3" style="background-color: rgba(245, 158, 11, 0.1);">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <span class="small text-dark fw-500">Chứng chỉ hoàn thành khóa học</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.RelatedCourses != null && ((List<SmartTutor.Models.Course>)ViewBag.RelatedCourses).Any())
+{
+    <hr class="mt-5 mb-5 opacity-10" />
+    <h3 class="mb-4 fw-bold"><i class="bi bi-stars text-primary me-2"></i> Có thể bạn sẽ thích</h3>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mb-5">
+        @foreach (var item in (IEnumerable<SmartTutor.Models.Course>)ViewBag.RelatedCourses)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 course-card bg-white">
+                    <div class="overflow-hidden position-relative" style="height: 120px;">
+                        @if (!string.IsNullOrEmpty(item.Thumbnail))
+                        {
+                            <img src="@item.Thumbnail" alt="@item.CourseName" class="card-img-top w-100 h-100" style="object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-secondary text-white text-center d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #94a3b8, #64748b);">
+                                <i class="bi bi-book fs-3"></i>
+                            </div>
+                        }
+                        @{
+                            var d = item.CourseDiscounts?.FirstOrDefault(disc => disc.StartDate <= DateTime.Now && disc.EndDate >= DateTime.Now);
+                            if (d != null)
+                            {
+                                <div class="position-absolute shadow-sm top-0 end-0 m-2 badge bg-danger rounded-pill px-2 py-1" style="font-size: 0.65rem;">
+                                    -@d.DiscountPercent.ToString("0")%
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="card-body p-3">
+                        <h6 class="card-title text-truncate fw-bold mb-2" title="@item.CourseName">@item.CourseName</h6>
+                        @if (d != null)
+                        {
+                            var discountedPrice = item.Price * (1 - d.DiscountPercent / 100);
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-danger fw-bold small">@discountedPrice.ToString("N0") ₫</span>
+                                <span class="text-muted text-decoration-line-through extra-small">@item.Price.ToString("N0") ₫</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="card-text text-primary fw-bold small mb-0">@item.Price.ToString("N0") ₫</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-0 pb-3 d-flex gap-2">
+                        <a asp-action="CourseDetails" asp-route-id="@item.CourseID" class="btn btn-sm btn-outline-primary flex-grow-1 rounded-pill">Chi tiết</a>
+                        
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (User.IsInRole("Student"))
+                            {
+                                <a asp-controller="Student" asp-action="Checkout" asp-route-courseId="@item.CourseID"
+                                   class="btn btn-sm btn-primary flex-grow-1 rounded-pill shadow-sm">
+                                    Mua ngay
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login"
+                               class="btn btn-sm btn-primary flex-grow-1 rounded-pill shadow-sm">
+                                Mua ngay
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .bg-light-soft { background-color: #f8fafc; }
+    .lesson-title { font-weight: 500; font-size: 0.95rem; color: #334155; }
+    .fw-500 { font-weight: 500; }
+    .x-small { font-size: 0.75rem; }
+    .shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .extra-small { font-size: 0.7rem; }
+    .italic { font-style: italic; }
+</style>

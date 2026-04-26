@@ -1,0 +1,130 @@
+@model SmartTutor.Models.Order
+@{ 
+    ViewData["Title"] = "Thanh toán Khóa học"; 
+    var amountToPay = Model.TotalPrice - Model.PaidAmount;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+                <h4 class="mb-0"><i class="bi bi-credit-card me-2"></i>@(Model.PaidAmount > 0 ? "Thanh toán Phụ phí / Còn nợ" : "Thanh toán Khóa học")</h4>
+            </div>
+            <div class="card-body p-4">
+
+                @if (TempData["SuccessMsg"] != null)
+                {
+                    <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i> @TempData["SuccessMsg"]</div>
+                }
+
+                <div class="alert alert-info d-flex align-items-start gap-2">
+                    <i class="bi bi-info-circle-fill mt-1 flex-shrink-0"></i>
+                    <div>
+                        Đơn hàng <strong>#@Model.OrderID</strong> đã được tạo. Vui lòng chuyển khoản để hoàn tất đăng ký khóa học.
+                        @if (Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Partial && Model.PaidAmount == 0)
+                        {
+                            <span class="text-warning fw-bold">. Đang duyệt</span>
+                            <span class="badge bg-warning text-dark ms-2">Đang duyệt</span>
+                        }
+                        else if (Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Partial && Model.PaidAmount > 0)
+                        {
+                            <span class="badge bg-warning text-dark ms-2">💳 Còn Nợ</span>
+                        }
+                        else if (Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Pending)
+                        {
+                            <span class="badge bg-secondary ms-2">Chưa đóng</span>
+                        }
+                        else if (Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Completed)
+                        {
+                            <span class="badge bg-success ms-2">✅ Đã thanh toán</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="row align-items-center">
+                    <!-- Thông tin chuyển khoản -->
+                    <div class="col-md-7">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-bank me-1"></i> Thông tin tài khoản</h6>
+                        <table class="table table-borderless table-sm mb-0">
+                            <tr>
+                                <td class="text-muted fw-semibold" style="width:45%">Ngân hàng</td>
+                                <td class="fw-bold">@ViewBag.BankName</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Số tài khoản</td>
+                                <td class="fw-bold">@ViewBag.BankAccountNumber</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Chủ tài khoản</td>
+                                <td class="fw-bold">@ViewBag.BankAccountHolder</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Tổng học phí</td>
+                                <td class="fw-bold">@Model.TotalPrice.ToString("N0") VNĐ</td>
+                            </tr>
+                            @if (Model.PaidAmount > 0)
+                            {
+                                <tr>
+                                    <td class="text-muted fw-semibold">Đã đóng</td>
+                                    <td class="fw-bold text-success">@Model.PaidAmount.ToString("N0") VNĐ</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td class="text-muted fw-semibold">CẦN THANH TOÁN</td>
+                                <td class="fw-bold text-danger fs-5">@amountToPay.ToString("N0") VNĐ</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Nội dung CK</td>
+                                <td>
+                                    <span class="badge bg-dark fs-6 py-2 px-3 user-select-all">SmartTutor Don @Model.OrderID</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <!-- QR Code Tự động -->
+                    <div class="col-md-5 text-center mt-3 mt-md-0">
+                        <div class="border rounded-4 p-2 d-inline-block bg-white shadow-sm border-success border-2">
+                            <img src="https://img.vietqr.io/image/@(ViewBag.BankName)-@(ViewBag.BankAccountNumber)-compact2.png?amount=@(amountToPay)&addInfo=SmartTutor%20Don%20@(Model.OrderID)&accountName=@(ViewBag.BankAccountHolder)" 
+                                 alt="Mã QR Thanh toán" 
+                                 class="img-fluid" 
+                                 style="max-width: 250px;" />
+                            <div class="small fw-bold text-success mt-2"><i class="bi bi-qr-code-scan me-1"></i> Quét mã để tự điền tiền & nội dung</div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4"/>
+
+                @if (Model.PaymentStatus != SmartTutor.Models.PaymentStatus.Completed)
+                {
+                    <div class="alert alert-warning py-2">
+                        <i class="bi bi-clock me-1"></i>
+                        <small>Sau khi thanh toán, bấm nút bên dưới để thông báo cho Admin kiểm tra.</small>
+                    </div>
+                    <form asp-action="ConfirmPayment" asp-controller="Student" method="post">
+                        <input type="hidden" name="orderId" value="@Model.OrderID" />
+                        <button type="submit" class="btn btn-success w-100 fw-bold py-2 @(Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Partial && Model.PaidAmount == 0 ? "disabled" : "")">
+                            <i class="bi bi-check2-circle me-2"></i>Tôi đã chuyển khoản xong
+                        </button>
+                    </form>
+                }
+                else if (Model.PaymentStatus == SmartTutor.Models.PaymentStatus.Completed)
+                {
+                    <div class="alert alert-success text-center">
+                        <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                        <strong>Thanh toán đã được xác nhận! Khóa học của bạn đã được kích hoạt.</strong>
+                    </div>
+                    <a asp-action="MyLearning" asp-controller="Student" class="btn btn-primary w-100 fw-bold">
+                        <i class="bi bi-play-circle me-2"></i>Vào học ngay
+                    </a>
+                }
+
+                <div class="text-center mt-3">
+                    <a asp-controller="Home" asp-action="Index" class="text-muted small">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại Trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

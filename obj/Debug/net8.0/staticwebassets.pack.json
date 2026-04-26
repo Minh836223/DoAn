@@ -1,0 +1,365 @@
+{
+  "Files": [
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\SmartTutor.bundle.scp.css",
+      "PackagePath": "staticwebassets\\SmartTutor.bundle.scp.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\css\\site.css",
+      "PackagePath": "staticwebassets\\css\\site.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\favicon.ico",
+      "PackagePath": "staticwebassets\\favicon.ico"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\js\\site.js",
+      "PackagePath": "staticwebassets\\js\\site.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\LICENSE",
+      "PackagePath": "staticwebassets\\lib\\bootstrap"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-grid.rtl.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-reboot.rtl.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap-utilities.rtl.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.min.css"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.rtl.min.css.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.min.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.min.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.bundle.min.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.esm.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.esm.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.esm.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.esm.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.esm.min.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.esm.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.esm.min.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.esm.min.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.min.js",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\bootstrap\\dist\\js\\bootstrap.min.js.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\js\\bootstrap.min.js.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation-unobtrusive\\LICENSE.txt",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation-unobtrusive\\LICENSE.txt"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation-unobtrusive\\jquery.validate.unobtrusive.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation-unobtrusive\\jquery.validate.unobtrusive.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation-unobtrusive\\jquery.validate.unobtrusive.min.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation-unobtrusive\\jquery.validate.unobtrusive.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation\\LICENSE.md",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation\\LICENSE.md"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation\\dist\\additional-methods.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation\\dist\\additional-methods.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation\\dist\\additional-methods.min.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation\\dist\\additional-methods.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation\\dist\\jquery.validate.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation\\dist\\jquery.validate.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery-validation\\dist\\jquery.validate.min.js",
+      "PackagePath": "staticwebassets\\lib\\jquery-validation\\dist\\jquery.validate.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery\\LICENSE.txt",
+      "PackagePath": "staticwebassets\\lib\\jquery\\LICENSE.txt"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery\\dist\\jquery.js",
+      "PackagePath": "staticwebassets\\lib\\jquery\\dist\\jquery.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery\\dist\\jquery.min.js",
+      "PackagePath": "staticwebassets\\lib\\jquery\\dist\\jquery.min.js"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\lib\\jquery\\dist\\jquery.min.map",
+      "PackagePath": "staticwebassets\\lib\\jquery\\dist\\jquery.min.map"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\0d393b0f-2058-42ad-8ef7-d5d7ba4e4784_ITBA.jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\0d393b0f-2058-42ad-8ef7-d5d7ba4e4784_ITBA.jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\123d8ca9-3ac8-43f4-b9c8-57fcdb19e118_tải xuống (3).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\123d8ca9-3ac8-43f4-b9c8-57fcdb19e118_tải xuống (3).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\2582b825-da2e-4285-8514-3c3a3bcd8071_tải xuống (11).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\2582b825-da2e-4285-8514-3c3a3bcd8071_tải xuống (11).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\47f758f4-7d57-4e52-bcc2-6919417fa348_tải xuống (4).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\47f758f4-7d57-4e52-bcc2-6919417fa348_tải xuống (4).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\4be41be6-e4e7-4df2-a4b4-87d2e9c47371_tải xuống (1).png",
+      "PackagePath": "staticwebassets\\uploads\\courses\\4be41be6-e4e7-4df2-a4b4-87d2e9c47371_tải xuống (1).png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\645a0870-17f1-4a4c-b13a-2b5b3f0aaee9_tải xuống (1).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\645a0870-17f1-4a4c-b13a-2b5b3f0aaee9_tải xuống (1).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\69b61796-a8df-4d3b-b414-580ea0cb9490_tải xuống (1).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\69b61796-a8df-4d3b-b414-580ea0cb9490_tải xuống (1).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\6f46c810-489b-4bc0-b8e8-e97de3e5c24e_tải xuống (5).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\6f46c810-489b-4bc0-b8e8-e97de3e5c24e_tải xuống (5).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\7e708b8e-204e-4716-94df-3cf013ec013c_tải xuống (7).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\7e708b8e-204e-4716-94df-3cf013ec013c_tải xuống (7).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\82c953fd-b6a0-42be-9677-862294362ca5_tải xuống (6).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\82c953fd-b6a0-42be-9677-862294362ca5_tải xuống (6).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\86ea160d-4c0a-4054-8f66-5d7c94fcd939_tải xuống (7).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\86ea160d-4c0a-4054-8f66-5d7c94fcd939_tải xuống (7).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\9db194f9-6559-48d2-9d9d-ec08a29c9d9c_tải xuống (9).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\9db194f9-6559-48d2-9d9d-ec08a29c9d9c_tải xuống (9).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\9ee51f6d-6bb8-486e-b1ac-c148a36da8c8_tải xuống.png",
+      "PackagePath": "staticwebassets\\uploads\\courses\\9ee51f6d-6bb8-486e-b1ac-c148a36da8c8_tải xuống.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\a5a23a56-0811-4fc3-8d2d-73221c5c1cbb_tải xuống (2).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\a5a23a56-0811-4fc3-8d2d-73221c5c1cbb_tải xuống (2).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\bdbef97a-f122-4b5b-b636-bfb6c65626dd_tải xuống (8).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\bdbef97a-f122-4b5b-b636-bfb6c65626dd_tải xuống (8).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\c73d7af8-81b6-4a86-bdd1-7125939b326a_z6779070105738_40c903c30a785f43a55341779f8a862d.jpg",
+      "PackagePath": "staticwebassets\\uploads\\courses\\c73d7af8-81b6-4a86-bdd1-7125939b326a_z6779070105738_40c903c30a785f43a55341779f8a862d.jpg"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\f21f5cdd-3498-469d-b3b0-480caaa53f0f_tải xuống (11).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\f21f5cdd-3498-469d-b3b0-480caaa53f0f_tải xuống (11).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\f4e41664-97e7-4f5d-9aa1-c1aedb94ab29_tải xuống (10).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\f4e41664-97e7-4f5d-9aa1-c1aedb94ab29_tải xuống (10).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\fedecbf8-b9ac-4bfc-94ae-06ac3570be13_tải xuống.jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\fedecbf8-b9ac-4bfc-94ae-06ac3570be13_tải xuống.jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\materials\\06d53045-1eb1-40bf-8913-b9471b6a7b1d_SRS_Nhom3.docx",
+      "PackagePath": "staticwebassets\\uploads\\materials\\06d53045-1eb1-40bf-8913-b9471b6a7b1d_SRS_Nhom3.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\materials\\c0876cb9-f20d-4e43-a3da-8542c4671f0b_BCTT1.docx",
+      "PackagePath": "staticwebassets\\uploads\\materials\\c0876cb9-f20d-4e43-a3da-8542c4671f0b_BCTT1.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\materials\\f287599d-61cf-4743-94ca-1f2b2df50bcb_SRS_Template.docx",
+      "PackagePath": "staticwebassets\\uploads\\materials\\f287599d-61cf-4743-94ca-1f2b2df50bcb_SRS_Template.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\2e6e45e6-20b1-4300-b2de-931c3279de37_DATN_Lưu Thành Lâm.docx",
+      "PackagePath": "staticwebassets\\uploads\\submissions\\2e6e45e6-20b1-4300-b2de-931c3279de37_DATN_Lưu Thành Lâm.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\6a3e69a2-7a3f-4eb4-88aa-fc99f28a6f8f_PhieugiadetaiTN_DoVanMinh2022602366.docx",
+      "PackagePath": "staticwebassets\\uploads\\submissions\\6a3e69a2-7a3f-4eb4-88aa-fc99f28a6f8f_PhieugiadetaiTN_DoVanMinh2022602366.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\d0699464-5521-4c70-bb85-0874828c19b9_DATN_Lưu Thành Lâm.docx",
+      "PackagePath": "staticwebassets\\uploads\\submissions\\d0699464-5521-4c70-bb85-0874828c19b9_DATN_Lưu Thành Lâm.docx"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.SmartTutor.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.SmartTutor.props",
+      "PackagePath": "build\\SmartTutor.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.SmartTutor.props",
+      "PackagePath": "buildMultiTargeting\\SmartTutor.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.SmartTutor.props",
+      "PackagePath": "buildTransitive\\SmartTutor.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

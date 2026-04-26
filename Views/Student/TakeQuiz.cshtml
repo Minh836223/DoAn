@@ -1,0 +1,90 @@
+@model SmartTutor.Models.StudentAssignment
+@{
+    ViewData["Title"] = "Làm bài trắc nghiệm: " + Model.Title;
+    var existingSub = ViewBag.ExistingSubmission as SmartTutor.Models.Submission;
+    var previousAnswers = ViewBag.PreviousAnswers as System.Collections.Generic.Dictionary<int, SmartTutor.Models.QuizOption> ?? new System.Collections.Generic.Dictionary<int, SmartTutor.Models.QuizOption>();
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h3 class="card-title fw-bold mb-0"><i class="bi bi-ui-radios"></i> @Model.Title</h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        <strong>Lưu ý:</strong> Hệ thống sẽ tự động chấm điểm ngay sau khi bạn nộp bài. Bạn có thể làm lại nhiều lần (nếu chưa quá hạn) nhưng hệ thống sẽ chỉ ghi nhận điểm của lần nộp gần nhất.
+                    </p>
+
+                    @if (existingSub != null)
+                    {
+                        <div class="alert alert-info border-info mb-4">
+                            Lần nộp trước đó của bạn vào: <strong>@existingSub.SubmissionDate.ToString("dd/MM/yyyy HH:mm")</strong> 
+                            đạt <strong>@existingSub.Grade / 10</strong> điểm.
+                        </div>
+                    }
+
+                    @if (!Model.QuizQuestions.Any())
+                    {
+                        <div class="alert alert-warning">
+                            Giảng viên chưa cập nhật câu hỏi cho bài thi này.
+                        </div>
+                        <a asp-action="Study" asp-route-id="@ViewBag.CourseId" asp-route-lessonId="@ViewBag.LessonId" class="btn btn-secondary mt-3">Quay lại bài học</a>
+                    }
+                    else
+                    {
+                        <form asp-action="SubmitQuiz" method="post">
+                            <input type="hidden" name="assignmentId" value="@Model.AssignmentID" />
+                            <input type="hidden" name="courseId" value="@ViewBag.CourseId" />
+                            <input type="hidden" name="lessonId" value="@ViewBag.LessonId" />
+
+                            @{ int i = 1; }
+                            @foreach (var q in Model.QuizQuestions)
+                            {
+                                var existingAns = previousAnswers.ContainsKey(q.QuestionID) ? (SmartTutor.Models.QuizOption?)previousAnswers[q.QuestionID] : null;
+
+                                <div class="card mb-4 border-light shadow-sm bg-light">
+                                    <div class="card-body">
+                                        <h5 class="fw-bold mb-3">Câu @i: @q.QuestionText</h5>
+                                        
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="question_@q.QuestionID" id="q_@(q.QuestionID)_a" value="A" @(existingAns == SmartTutor.Models.QuizOption.A ? "checked" : "") required>
+                                            <label class="form-check-label" for="q_@(q.QuestionID)_a">
+                                                A. @q.OptionA
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="question_@q.QuestionID" id="q_@(q.QuestionID)_b" value="B" @(existingAns == SmartTutor.Models.QuizOption.B ? "checked" : "")>
+                                            <label class="form-check-label" for="q_@(q.QuestionID)_b">
+                                                B. @q.OptionB
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="question_@q.QuestionID" id="q_@(q.QuestionID)_c" value="C" @(existingAns == SmartTutor.Models.QuizOption.C ? "checked" : "")>
+                                            <label class="form-check-label" for="q_@(q.QuestionID)_c">
+                                                C. @q.OptionC
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="question_@q.QuestionID" id="q_@(q.QuestionID)_d" value="D" @(existingAns == SmartTutor.Models.QuizOption.D ? "checked" : "")>
+                                            <label class="form-check-label" for="q_@(q.QuestionID)_d">
+                                                D. @q.OptionD
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                i++;
+                            }
+
+                            <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                                <a asp-action="Study" asp-route-id="@ViewBag.CourseId" asp-route-lessonId="@ViewBag.LessonId" class="btn btn-outline-secondary px-4">Hủy bỏ / Quay lại</a>
+                                <button type="submit" class="btn btn-primary px-5 fw-bold" onclick="return confirm('Bạn chắc chắn nộp bài thi chứ? Hết sức cẩn thận nha!');">Nộp bài ngay</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

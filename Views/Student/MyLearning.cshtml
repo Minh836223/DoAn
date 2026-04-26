@@ -1,0 +1,133 @@
+@model IEnumerable<SmartTutor.Models.Enrollment>
+@{ ViewData["Title"] = "Góc Học Tập"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold m-0"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i> Khóa học của tôi</h2>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-plus-lg me-1"></i> Khám phá thêm
+    </a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info border-0 shadow-sm rounded-3">@TempData["Message"]</div>
+}
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 course-card bg-white">
+                <div class="position-relative overflow-hidden" style="height: 160px;">
+                    @if (!string.IsNullOrEmpty(item.Course.Thumbnail))
+                    {
+                        <img src="@item.Course.Thumbnail" alt="@item.Course.CourseName" class="card-img-top h-100 w-100 shadow-sm" style="object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-primary-gradient text-white text-center d-flex align-items-center justify-content-center h-100" 
+                             style="background: linear-gradient(135deg, var(--primary), var(--accent));">
+                            <i class="bi bi-mortarboard display-4 opacity-50"></i>
+                        </div>
+                    }
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge glass-card border-0 py-2 px-3 shadow-sm text-white" style="background: rgba(15,23,42,0.45);">
+                            @(item.Course.Lessons?.Count ?? 0) bài học
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-1 text-truncate" title="@item.Course.CourseName">@item.Course.CourseName</h5>
+                    <p class="text-muted extra-small mb-3"><i class="bi bi-calendar3 me-1"></i> Bắt đầu từ: @item.EnrolledAt.ToString("dd/MM/yyyy")</p>
+                    
+                    @{
+                        var progressDict = ViewBag.CourseProgress as System.Collections.Generic.Dictionary<int, double>;
+                        double courseProgress = 0;
+                        if (progressDict != null && progressDict.ContainsKey(item.CourseID)) {
+                            courseProgress = progressDict[item.CourseID];
+                        }
+                    }
+                    <div class="mt-2">
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted fw-500">Tiến độ hoàn thành</span>
+                            <span class="fw-bold text-success">@courseProgress.ToString("0.#")%</span>
+                        </div>
+                        <div class="progress shadow-sm" style="height: 10px;">
+                            <div class="progress-bar progress-bar-gradient animate-stripes" role="progressbar" 
+                                 style="width: @courseProgress%;" aria-valuenow="@courseProgress" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 p-4 pt-0">
+                    <a asp-action="Study" asp-route-id="@item.CourseID" class="btn btn-primary w-100 rounded-pill py-2 shadow-sm">
+                        <i class="bi bi-play-fill me-1"></i> Tiếp tục bài học
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center text-muted py-5 mt-4 bg-white rounded-4 shadow-sm border border-dashed">
+            <i class="bi bi-journal-x fs-1 mb-3 text-light"></i>
+            <h5 class="fw-bold">Bạn chưa tham gia khóa học nào.</h5>
+            <p class="small mb-4">Hàng ngàn kiến thức mới đang chờ bạn khám phá tại SmartTutor.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill px-4">Bắt đầu học ngay</a>
+        </div>
+    }
+</div>
+
+@if (ViewBag.Recommendations != null && ((List<SmartTutor.Models.Course>)ViewBag.Recommendations).Any())
+{
+    <hr class="mt-5 mb-5 opacity-10" />
+    <div class="d-flex align-items-center mb-4">
+        <h3 class="fw-bold mb-0 me-2"><i class="bi bi-stars text-warning"></i> Gợi ý dành riêng cho bạn</h3>
+        <span class="badge bg-warning-soft text-warning rounded-pill" style="background-color: rgba(245, 158, 11, 0.1); padding: 0.4rem 0.8rem;">Powered by AI</span>
+    </div>
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        @foreach (var item in ViewBag.Recommendations)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 course-card bg-white">
+                    <div class="position-relative overflow-hidden" style="height: 160px;">
+                        @if (!string.IsNullOrEmpty(item.Thumbnail))
+                        {
+                            <img src="@item.Thumbnail" alt="@item.CourseName" class="card-img-top w-100 h-100" style="object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-secondary-gradient text-white text-center d-flex align-items-center justify-content-center h-100" 
+                                 style="background: linear-gradient(135deg, #94a3b8, #64748b);">
+                                <i class="bi bi-book fs-2"></i>
+                            </div>
+                        }
+                        <div class="position-absolute bottom-0 start-0 m-3">
+                            <span class="badge bg-white text-primary shadow-sm rounded-pill px-3 py-2 border-0">
+                                @(item.CategoryRef?.CategoryName ?? "Chung")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-2 text-truncate" title="@item.CourseName">@item.CourseName</h5>
+                        <div class="d-flex align-items-baseline gap-2">
+                             <span class="text-primary fw-bold fs-4">@item.Price.ToString("N0")</span>
+                             <span class="text-muted extra-small">VNĐ</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                        <a asp-controller="Home" asp-action="CourseDetails" asp-route-id="@item.CourseID" class="btn btn-outline-primary w-100 rounded-pill">Chi tiết khóa học</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .fw-500 { font-weight: 500; }
+    .extra-small { font-size: 0.75rem; }
+    .bg-primary-gradient { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .bg-warning-soft { background-color: rgba(245, 158, 11, 0.1); }
+</style>

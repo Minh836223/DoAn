@@ -1,0 +1,71 @@
+@model SmartTutor.Models.User
+@{ ViewData["Title"] = "Hồ sơ của tôi"; }
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h4 class="mb-0"><i class="bi bi-person-circle me-2 text-primary"></i> Cập nhật Hồ sơ</h4>
+            </div>
+            <div class="card-body p-4">
+                @if (TempData["SuccessMsg"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle-fill me-1"></i> @TempData["SuccessMsg"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-action="UpdateProfile" method="post">
+                    <input type="hidden" asp-for="UserID" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold text-muted small">EMAIL (KHÔNG THỂ THAY ĐỔI)</label>
+                        <input asp-for="Email" class="form-control bg-light" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold">Họ và tên</label>
+                        <input asp-for="FullName" class="form-control" required />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Phone" class="form-label fw-semibold">Số điện thoại</label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Age" class="form-label fw-semibold">Độ tuổi</label>
+                            <input asp-for="Age" class="form-control" type="number" min="10" max="100" placeholder="Ví dụ: 22" />
+                            <span asp-validation-for="Age" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Occupation" class="form-label fw-semibold">Nghề nghiệp</label>
+                            <input asp-for="Occupation" class="form-control" placeholder="Ví dụ: Sinh viên, Kế toán..." />
+                            <span asp-validation-for="Occupation" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="form-text text-muted mb-3 small">
+                        <i class="bi bi-robot me-1 text-info"></i>
+                        Cập nhật thông tin này giúp trợ lý AI gợi ý khóa học chính xác hơn.
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Bio" class="form-label fw-semibold">Giới thiệu bản thân</label>
+                        <textarea asp-for="Bio" class="form-control" rows="4" placeholder="Mô tả ngắn về bản thân..."></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save me-1"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+@model SmartTutor.Models.CourseDiscount
+@{ ViewData["Title"] = "Sửa Khuyến mãi"; }
+
+<h2>Sửa chương trình Khuyến mãi</h2>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="DiscountID" />
+            
+            <div class="form-group mb-3">
+                <label asp-for="CourseID" class="control-label">Khóa học</label>
+                <select asp-for="CourseID" class="form-control" asp-items="ViewBag.Courses"></select>
+                <span asp-validation-for="CourseID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DiscountPercent" class="control-label">Phần trăm giảm (%)</label>
+                <input asp-for="DiscountPercent" class="form-control" type="number" min="1" max="100" />
+                <span asp-validation-for="DiscountPercent" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="StartDate" class="control-label">Ngày bắt đầu</label>
+                    <input asp-for="StartDate" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="EndDate" class="control-label">Ngày kết thúc</label>
+                    <input asp-for="EndDate" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label">Mô tả / Tên chương trình</label>
+                <input asp-for="Description" class="form-control" placeholder="Ví dụ: Giảm giá mùa hè" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Lưu thay đổi</button>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">Quay lại danh sách</a>
+            </div>
+        </form>
+    </div>
+</div>

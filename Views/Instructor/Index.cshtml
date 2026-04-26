@@ -1,0 +1,107 @@
+@using System.Linq
+@model IEnumerable<SmartTutor.Models.CourseAssignment>
+@{ ViewData["Title"] = "Khóa học của tôi"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary"><i class="bi bi-journal-code"></i> Khóa học của tôi</h2>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Khóa học</th>
+                    <th>Danh mục</th>
+                    <th>Hoa hồng (%)</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var item in Model) {
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold text-dark">@item.Course.CourseName</div>
+                        <small class="text-muted">Gán lúc: @item.AssignedAt.ToString("dd/MM/yyyy")</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">@(item.Course.CategoryRef?.CategoryName ?? "N/A")</span></td>
+                    <td class="fw-bold text-success">@item.CommissionRate%</td>
+                    <td>
+                        @if (item.Status == SmartTutor.Models.AssignmentStatus.Pending)
+                        {
+                            <span class="badge rounded-pill bg-warning text-dark"><i class="bi bi-clock-history"></i> Mới - Chờ xác nhận</span>
+                        }
+                        else if (item.Status == SmartTutor.Models.AssignmentStatus.Accepted)
+                        {
+                            <span class="badge rounded-pill bg-success"><i class="bi bi-check-circle"></i> Đang giảng dạy</span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill bg-danger"><i class="bi bi-x-circle"></i> Đã từ chối</span>
+                        }
+                    </td>
+                    <td class="text-center pe-4">
+                        @if (item.Status == SmartTutor.Models.AssignmentStatus.Pending)
+                        {
+                            <div class="btn-group">
+                                <form asp-action="UpdateAssignmentStatus" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="assignmentId" value="@item.AssignmentID" />
+                                    <input type="hidden" name="status" value="@SmartTutor.Models.AssignmentStatus.Accepted" />
+                                    <button type="submit" class="btn btn-sm btn-success me-1"><i class="bi bi-check2"></i> Đồng ý</button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#declineModal-@item.AssignmentID">
+                                    <i class="bi bi-x-lg"></i> Từ chối
+                                </button>
+                            </div>
+
+                            <!-- Modal Từ chối -->
+                            <div class="modal fade" id="declineModal-@item.AssignmentID" tabindex="-1" aria-hidden="true">
+                              <div class="modal-dialog">
+                                <div class="modal-content">
+                                  <form asp-action="UpdateAssignmentStatus" method="post">
+                                      @Html.AntiForgeryToken()
+                                      <div class="modal-header">
+                                        <h5 class="modal-title fw-bold text-danger">Từ chối lời mời giảng dạy</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                      </div>
+                                      <div class="modal-body text-start">
+                                          <p>Bạn đang từ chối giảng dạy khóa học: <strong>@item.Course.CourseName</strong></p>
+                                          <input type="hidden" name="assignmentId" value="@item.AssignmentID" />
+                                          <input type="hidden" name="status" value="@SmartTutor.Models.AssignmentStatus.Declined" />
+                                          <div class="mb-3">
+                                              <label class="form-label fw-bold">Lý do từ chối (Gửi tới Admin):</label>
+                                              <textarea name="declineReason" class="form-control" rows="4" placeholder="Nhập lý do tại đây..." required></textarea>
+                                          </div>
+                                      </div>
+                                      <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                                        <button type="submit" class="btn btn-danger">Xác nhận Từ chối</button>
+                                      </div>
+                                  </form>
+                                </div>
+                              </div>
+                            </div>
+                        }
+                        else if (item.Status == SmartTutor.Models.AssignmentStatus.Accepted)
+                        {
+                            <div class="d-flex justify-content-center gap-2">
+                                <a asp-action="CourseDetails" asp-route-id="@item.CourseID" class="btn btn-sm btn-primary py-1"><i class="bi bi-search"></i> Quản lý lớp học</a>
+                                <a asp-action="StudentProgress" asp-route-id="@item.CourseID" class="btn btn-sm btn-outline-info py-1"><i class="bi bi-graph-up"></i> Tiến độ</a>
+                            </div>
+                        }
+                        else if (item.Status == SmartTutor.Models.AssignmentStatus.Declined)
+                        {
+                            <span class="text-muted small italic">Lý do: @item.DeclineReason</span>
+                        }
+                    </td>
+                </tr>
+        }
+            @if (!Model.Any()) {
+                <tr><td colspan="5" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-2 d-block mb-2"></i>Chưa có lời mời giảng dạy nào dành cho bạn.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

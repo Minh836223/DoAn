@@ -1,0 +1,104 @@
+@model IEnumerable<SmartTutor.Models.Enrollment>
+@{ ViewData["Title"] = "Quản lý Bảo lưu"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h2 class="fw-bold text-primary"><i class="bi bi-shield-lock"></i> Quản lý Bảo lưu Khóa học</h2>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 bg-light">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label text-muted small mb-1">Tìm kiếm học viên</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="searchString" class="form-control border-start-0 ps-0" placeholder="Nhập tên hoặc email học viên..." value="@ViewData["CurrentFilter"]" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Học viên</th>
+                    <th>Khóa học</th>
+                    <th>Ngày đăng ký</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var item in Model) {
+                <tr>
+                    <td class="fw-bold">@item.Student.FullName<br/><small class="text-muted fw-normal">@item.Student.Email</small></td>
+                    <td>@item.Course.CourseName</td>
+                    <td>@item.EnrolledAt.ToShortDateString()</td>
+                    <td>
+                        @if (item.Status == SmartTutor.Models.EnrollmentStatus.Active)
+                        {
+                            <span class="badge bg-success">Đang học</span>
+                        }
+                        else if (item.Status == SmartTutor.Models.EnrollmentStatus.Suspended)
+                        {
+                            <span class="badge bg-warning text-dark">Bảo lưu</span>
+                            <div class="small text-muted mt-1" style="font-size: 0.8rem;">Lý do: @item.SuspendReason</div>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (item.Status == SmartTutor.Models.EnrollmentStatus.Active)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#suspendModal-@item.EnrollmentID" title="Đình chỉ/Bảo lưu">
+                                <i class="bi bi-pause-circle"></i> Đình chỉ
+                            </button>
+
+                            <!-- Suspend Modal -->
+                            <div class="modal fade text-start" id="suspendModal-@item.EnrollmentID" tabindex="-1" aria-hidden="true">
+                              <div class="modal-dialog">
+                                <div class="modal-content">
+                                  <form asp-action="Suspend" method="post">
+                                      <div class="modal-header bg-warning">
+                                        <h5 class="modal-title">Bảo lưu / Đình chỉ học viên</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                      </div>
+                                      <div class="modal-body">
+                                          <input type="hidden" name="enrollmentId" value="@item.EnrollmentID" />
+                                          <div class="mb-3">
+                                              <label class="form-label fw-bold">Nhập lý do (bắt buộc):</label>
+                                              <textarea name="reason" class="form-control" rows="3" required></textarea>
+                                          </div>
+                                      </div>
+                                      <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                        <button type="submit" class="btn btn-warning">Xác nhận Bảo lưu</button>
+                                      </div>
+                                  </form>
+                                </div>
+                              </div>
+                            </div>
+                        }
+                        else if (item.Status == SmartTutor.Models.EnrollmentStatus.Suspended)
+                        {
+                            <form asp-action="Resume" method="post" style="display:inline;" onsubmit="confirmDelete(event, 'Cho phép học viên này tiếp tục học?');">
+                                <input type="hidden" name="enrollmentId" value="@item.EnrollmentID" />
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Tiếp tục học">
+                                    <i class="bi bi-play-circle"></i> Khôi phục
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+        }
+            @if (!Model.Any()) {
+                <tr><td colspan="5" class="text-center py-4 text-muted">Không tìm thấy dữ liệu.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

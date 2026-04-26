@@ -1,0 +1,152 @@
+@model SmartTutor.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Cổng Quản trị — SmartTutor";
+    Layout = null; // Dùng layout riêng biệt, không dùng layout chung của trang học viên
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .portal-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .portal-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #e94560, #0f3460);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+        }
+        .portal-title {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 0.25rem;
+        }
+        .portal-subtitle {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .form-control {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: #fff;
+            padding: 0.75rem 1rem;
+        }
+        .form-control:focus {
+            background: rgba(255,255,255,0.12);
+            border-color: #e94560;
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.2);
+        }
+        .form-control::placeholder { color: rgba(255,255,255,0.3); }
+        .form-label { color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600; }
+        .btn-portal {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            padding: 0.75rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .btn-portal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233,69,96,0.4);
+            color: #fff;
+        }
+        .text-danger { color: #ff6b9d !important; font-size: 0.8rem; }
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        .form-check-label { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+        .form-check-input:checked { background-color: #e94560; border-color: #e94560; }
+        .forgot-link {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+        .forgot-link:hover { color: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="portal-card">
+        <div class="portal-logo">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <h1 class="portal-title">SmartTutor</h1>
+        <p class="portal-subtitle">Cổng quản trị nội bộ</p>
+
+        <form method="post" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" style="background: rgba(233,69,96,0.15); border-color: rgba(233,69,96,0.3); color: #ff6b9d; border-radius: 10px; font-size: 0.85rem;"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="admin@smarttutor.vn" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label asp-for="Password" class="form-label mb-0">Mật khẩu</label>
+                </div>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Nhớ đăng nhập</label>
+                </div>
+                <a asp-action="ForgotPassword" asp-controller="Portal" class="forgot-link">Quên mật khẩu?</a>
+            </div>
+            <button type="submit" class="btn-portal">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập vào Hệ thống
+            </button>
+        </form>
+
+        <div class="security-badge">
+            <i class="bi bi-lock-fill"></i>
+            <span>Đây là khu vực bảo mật. Chỉ dành cho nhân sự nội bộ.</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
